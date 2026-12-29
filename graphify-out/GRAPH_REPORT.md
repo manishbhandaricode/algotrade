@@ -1,11 +1,11 @@
 # Graph Report - algotrade  (2026-12-29)
 
 ## Corpus Check
-- 9 files · ~12,696 words
+- 9 files · ~12,965 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 158 nodes · 314 edges · 15 communities detected
+- 160 nodes · 318 edges · 15 communities detected
 - Extraction: 81% EXTRACTED · 19% INFERRED · 0% AMBIGUOUS · INFERRED: 59 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
@@ -34,9 +34,9 @@
 5. `recalculate_bill()` - 9 edges
 6. `loadMenu()` - 9 edges
 7. `update_bill_details()` - 8 edges
-8. `addItemToActiveBill()` - 8 edges
-9. `init_db()` - 7 edges
-10. `print_bill()` - 7 edges
+8. `openTableBill()` - 8 edges
+9. `addItemToActiveBill()` - 8 edges
+10. `init_db()` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `get_settings()` --calls--> `get_settings_dict()`  [INFERRED]
@@ -69,20 +69,20 @@ Cohesion: 0.18
 Nodes (13): _ensure_migrations(), get_db_path(), init_db(), SQLite database setup, schema, and 5+5 demo seed data for the offline Bar & Rest, Safely add new columns if upgrading an existing local DB., Safely add new columns if upgrading an existing local DB., Safely add new columns if upgrading an existing local DB., Safely add new columns if upgrading an existing local DB. (+5 more)
 
 ### Community 4 - "Community 4"
-Cohesion: 0.29
-Nodes (11): $(), loadMenu(), openStaffDetailsModal(), populateInventoryItemSelect(), renderCategoryPills(), renderMenuTable(), renderPosMenuGrid(), runPosSearch() (+3 more)
+Cohesion: 0.28
+Nodes (11): loadMenu(), loadOffers(), populateBillOfferSelect(), populateInventoryItemSelect(), renderCategoryPills(), renderMenuTable(), renderOffersTable(), renderPosMenuGrid() (+3 more)
 
 ### Community 5 - "Community 5"
+Cohesion: 0.25
+Nodes (11): addItemToActiveBill(), enqueueBillSync(), loadTables(), openTableBill(), recalculateBillLocally(), renderActiveBill(), renderStaffStatusBar(), renderTablesManage() (+3 more)
+
+### Community 6 - "Community 6"
 Cohesion: 0.18
 Nodes (1): Automated tests for CopperBar Offline POS.
 
-### Community 6 - "Community 6"
-Cohesion: 0.38
-Nodes (9): initApp(), loadOffers(), loadSettings(), populateBillOfferSelect(), renderOffersTable(), setupManagementEvents(), setupNavigation(), setupPosEvents() (+1 more)
-
 ### Community 7 - "Community 7"
-Cohesion: 0.27
-Nodes (10): addItemToActiveBill(), enqueueBillSync(), loadTables(), openTableBill(), recalculateBillLocally(), renderActiveBill(), renderStaffStatusBar(), renderTablesManage() (+2 more)
+Cohesion: 0.36
+Nodes (9): $(), initApp(), loadSettings(), openStaffDetailsModal(), setupManagementEvents(), setupNavigation(), setupPosEvents(), toast() (+1 more)
 
 ### Community 8 - "Community 8"
 Cohesion: 0.43
@@ -115,7 +115,7 @@ Nodes (1): Vercel serverless entrypoint for CopperBar POS FastAPI app.
 ## Knowledge Gaps
 - **27 isolated node(s):** `Vercel serverless entrypoint for CopperBar POS FastAPI app.`, `Billing calculation engine: GST/VAT split, weekly offers, custom discounts, extr`, `Recalculate all line items, offer discounts, custom discounts, extra charges, GS`, `SQLite database setup, schema, and 5+5 demo seed data for the offline Bar & Rest`, `Safely add new columns if upgrading an existing local DB.` (+22 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **Thin community `Community 5`** (11 nodes): `test_pos_core.py`, `Automated tests for CopperBar Offline POS.`, `test_30ml_60ml_custom_discount_extra_charge_reprint_and_settle()`, `test_billing_discount_reprint_and_settle()`, `test_delete_tables_delete_offer_and_auto_gst_recalc()`, `test_demo_seed_has_5_food_and_5_drinks_and_smart_search()`, `test_gst_rate_change_and_monthly_pnl()`, `test_reassign_bill_staff_updates_table_and_occupied_status()`, `test_same_staff_multiple_tables_preserved_and_daily_staff_sales()`, `test_smart_search_cheese_balls_ranks_first()`, `test_staff_add_and_dismiss()`
+- **Thin community `Community 6`** (11 nodes): `test_pos_core.py`, `Automated tests for CopperBar Offline POS.`, `test_30ml_60ml_custom_discount_extra_charge_reprint_and_settle()`, `test_billing_discount_reprint_and_settle()`, `test_delete_tables_delete_offer_and_auto_gst_recalc()`, `test_demo_seed_has_5_food_and_5_drinks_and_smart_search()`, `test_gst_rate_change_and_monthly_pnl()`, `test_reassign_bill_staff_updates_table_and_occupied_status()`, `test_same_staff_multiple_tables_preserved_and_daily_staff_sales()`, `test_smart_search_cheese_balls_ranks_first()`, `test_staff_add_and_dismiss()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
 - **Thin community `Community 14`** (2 nodes): `index.py`, `Vercel serverless entrypoint for CopperBar POS FastAPI app.`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
@@ -124,11 +124,11 @@ Nodes (1): Vercel serverless entrypoint for CopperBar POS FastAPI app.
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `get_connection()` connect `Community 0` to `Community 1`, `Community 3`, `Community 9`, `Community 11`, `Community 12`?**
-  _High betweenness centrality (0.193) - this node is a cross-community bridge._
+  _High betweenness centrality (0.189) - this node is a cross-community bridge._
 - **Why does `init_db()` connect `Community 3` to `Community 0`?**
-  _High betweenness centrality (0.130) - this node is a cross-community bridge._
-- **Why does `client()` connect `Community 3` to `Community 5`?**
-  _High betweenness centrality (0.093) - this node is a cross-community bridge._
+  _High betweenness centrality (0.126) - this node is a cross-community bridge._
+- **Why does `client()` connect `Community 3` to `Community 6`?**
+  _High betweenness centrality (0.090) - this node is a cross-community bridge._
 - **Are the 34 inferred relationships involving `get_connection()` (e.g. with `list_menu()` and `create_menu_item()`) actually correct?**
   _`get_connection()` has 34 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Vercel serverless entrypoint for CopperBar POS FastAPI app.`, `Billing calculation engine: GST/VAT split, weekly offers, custom discounts, extr`, `Recalculate all line items, offer discounts, custom discounts, extra charges, GS` to the rest of the system?**

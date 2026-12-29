@@ -855,32 +855,50 @@
       "source_file": "static\\app.js",
       "source_location": "L1",
       "id": "static_app_js",
-      "community": 6,
+      "community": 4,
       "norm_label": "app.js"
+    },
+    {
+      "label": "saveLocalBill()",
+      "file_type": "code",
+      "source_file": "static\\app.js",
+      "source_location": "L17",
+      "id": "static_app_savelocalbill",
+      "community": 5,
+      "norm_label": "savelocalbill()"
+    },
+    {
+      "label": "clearLocalBill()",
+      "file_type": "code",
+      "source_file": "static\\app.js",
+      "source_location": "L30",
+      "id": "static_app_clearlocalbill",
+      "community": 4,
+      "norm_label": "clearlocalbill()"
     },
     {
       "label": "$()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L15",
+      "source_location": "L40",
       "id": "static_app",
-      "community": 4,
+      "community": 7,
       "norm_label": "$()"
     },
     {
       "label": "toast()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L17",
+      "source_location": "L42",
       "id": "static_app_toast",
-      "community": 4,
+      "community": 7,
       "norm_label": "toast()"
     },
     {
       "label": "api()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L25",
+      "source_location": "L50",
       "id": "static_app_api",
       "community": 10,
       "norm_label": "api()"
@@ -889,16 +907,16 @@
       "label": "enqueueBillSync()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L37",
+      "source_location": "L62",
       "id": "static_app_enqueuebillsync",
-      "community": 7,
+      "community": 5,
       "norm_label": "enqueuebillsync()"
     },
     {
       "label": "money()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L44",
+      "source_location": "L69",
       "id": "static_app_money",
       "community": 10,
       "norm_label": "money()"
@@ -907,7 +925,7 @@
       "label": "scoreItemLocal()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L52",
+      "source_location": "L77",
       "id": "static_app_scoreitemlocal",
       "community": 4,
       "norm_label": "scoreitemlocal()"
@@ -916,7 +934,7 @@
       "label": "runPosSearchLocal()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L76",
+      "source_location": "L101",
       "id": "static_app_runpossearchlocal",
       "community": 4,
       "norm_label": "runpossearchlocal()"
@@ -925,34 +943,34 @@
       "label": "initApp()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L94",
+      "source_location": "L119",
       "id": "static_app_initapp",
-      "community": 6,
+      "community": 7,
       "norm_label": "initapp()"
     },
     {
       "label": "setupNavigation()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L106",
+      "source_location": "L131",
       "id": "static_app_setupnavigation",
-      "community": 6,
+      "community": 7,
       "norm_label": "setupnavigation()"
     },
     {
       "label": "loadSettings()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L132",
+      "source_location": "L157",
       "id": "static_app_loadsettings",
-      "community": 6,
+      "community": 7,
       "norm_label": "loadsettings()"
     },
     {
       "label": "loadMenu()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L158",
+      "source_location": "L183",
       "id": "static_app_loadmenu",
       "community": 4,
       "norm_label": "loadmenu()"
@@ -961,7 +979,7 @@
       "label": "loadStaff()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L165",
+      "source_location": "L190",
       "id": "static_app_loadstaff",
       "community": 13,
       "norm_label": "loadstaff()"
@@ -970,70 +988,70 @@
       "label": "loadTables()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L172",
+      "source_location": "L197",
       "id": "static_app_loadtables",
-      "community": 7,
+      "community": 5,
       "norm_label": "loadtables()"
     },
     {
       "label": "loadOffers()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L178",
+      "source_location": "L213",
       "id": "static_app_loadoffers",
-      "community": 6,
+      "community": 4,
       "norm_label": "loadoffers()"
     },
     {
       "label": "renderStaffStatusBar()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L187",
+      "source_location": "L222",
       "id": "static_app_renderstaffstatusbar",
-      "community": 7,
+      "community": 5,
       "norm_label": "renderstaffstatusbar()"
     },
     {
       "label": "syncTableCardLocally()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L221",
+      "source_location": "L256",
       "id": "static_app_synctablecardlocally",
-      "community": 7,
+      "community": 5,
       "norm_label": "synctablecardlocally()"
     },
     {
       "label": "recalculateBillLocally()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L234",
+      "source_location": "L269",
       "id": "static_app_recalculatebilllocally",
-      "community": 7,
+      "community": 5,
       "norm_label": "recalculatebilllocally()"
     },
     {
       "label": "renderTablesStrip()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L267",
+      "source_location": "L302",
       "id": "static_app_rendertablesstrip",
-      "community": 7,
+      "community": 5,
       "norm_label": "rendertablesstrip()"
     },
     {
       "label": "openTableBill()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L281",
+      "source_location": "L316",
       "id": "static_app_opentablebill",
-      "community": 7,
+      "community": 5,
       "norm_label": "opentablebill()"
     },
     {
       "label": "renderCategoryPills()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L295",
+      "source_location": "L359",
       "id": "static_app_rendercategorypills",
       "community": 4,
       "norm_label": "rendercategorypills()"
@@ -1042,7 +1060,7 @@
       "label": "renderPosMenuGrid()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L304",
+      "source_location": "L368",
       "id": "static_app_renderposmenugrid",
       "community": 4,
       "norm_label": "renderposmenugrid()"
@@ -1051,16 +1069,16 @@
       "label": "addItemToActiveBill()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L347",
+      "source_location": "L411",
       "id": "static_app_additemtoactivebill",
-      "community": 7,
+      "community": 5,
       "norm_label": "additemtoactivebill()"
     },
     {
       "label": "populateBillStaffSelect()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L400",
+      "source_location": "L464",
       "id": "static_app_populatebillstaffselect",
       "community": 13,
       "norm_label": "populatebillstaffselect()"
@@ -1069,34 +1087,34 @@
       "label": "populateBillOfferSelect()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L421",
+      "source_location": "L485",
       "id": "static_app_populatebillofferselect",
-      "community": 6,
+      "community": 4,
       "norm_label": "populatebillofferselect()"
     },
     {
       "label": "renderActiveBill()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L433",
+      "source_location": "L497",
       "id": "static_app_renderactivebill",
-      "community": 7,
+      "community": 5,
       "norm_label": "renderactivebill()"
     },
     {
       "label": "setupPosEvents()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L507",
+      "source_location": "L572",
       "id": "static_app_setupposevents",
-      "community": 6,
+      "community": 7,
       "norm_label": "setupposevents()"
     },
     {
       "label": "openRecentBillsModal()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L783",
+      "source_location": "L850",
       "id": "static_app_openrecentbillsmodal",
       "community": 10,
       "norm_label": "openrecentbillsmodal()"
@@ -1105,7 +1123,7 @@
       "label": "renderMenuTable()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L819",
+      "source_location": "L886",
       "id": "static_app_rendermenutable",
       "community": 4,
       "norm_label": "rendermenutable()"
@@ -1114,16 +1132,16 @@
       "label": "updateGstPreview()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L870",
+      "source_location": "L937",
       "id": "static_app_updategstpreview",
-      "community": 6,
+      "community": 7,
       "norm_label": "updategstpreview()"
     },
     {
       "label": "renderStaffTable()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L880",
+      "source_location": "L947",
       "id": "static_app_renderstafftable",
       "community": 13,
       "norm_label": "renderstafftable()"
@@ -1132,34 +1150,34 @@
       "label": "openStaffDetailsModal()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L907",
+      "source_location": "L974",
       "id": "static_app_openstaffdetailsmodal",
-      "community": 4,
+      "community": 7,
       "norm_label": "openstaffdetailsmodal()"
     },
     {
       "label": "renderTablesManage()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L956",
+      "source_location": "L1023",
       "id": "static_app_rendertablesmanage",
-      "community": 7,
+      "community": 5,
       "norm_label": "rendertablesmanage()"
     },
     {
       "label": "renderOffersTable()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L1001",
+      "source_location": "L1068",
       "id": "static_app_renderofferstable",
-      "community": 6,
+      "community": 4,
       "norm_label": "renderofferstable()"
     },
     {
       "label": "loadDailyReport()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L1040",
+      "source_location": "L1107",
       "id": "static_app_loaddailyreport",
       "community": 10,
       "norm_label": "loaddailyreport()"
@@ -1168,7 +1186,7 @@
       "label": "loadMonthlyReport()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L1060",
+      "source_location": "L1127",
       "id": "static_app_loadmonthlyreport",
       "community": 10,
       "norm_label": "loadmonthlyreport()"
@@ -1177,9 +1195,9 @@
       "label": "setupManagementEvents()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L1077",
+      "source_location": "L1144",
       "id": "static_app_setupmanagementevents",
-      "community": 6,
+      "community": 7,
       "norm_label": "setupmanagementevents()"
     },
     {
@@ -1188,7 +1206,7 @@
       "source_file": "tests\\test_pos_core.py",
       "source_location": "L1",
       "id": "tests_test_pos_core_py",
-      "community": 5,
+      "community": 6,
       "norm_label": "test_pos_core.py"
     },
     {
@@ -1206,7 +1224,7 @@
       "source_file": "tests\\test_pos_core.py",
       "source_location": "L25",
       "id": "tests_test_pos_core_test_demo_seed_has_5_food_and_5_drinks_and_smart_search",
-      "community": 5,
+      "community": 6,
       "norm_label": "test_demo_seed_has_5_food_and_5_drinks_and_smart_search()"
     },
     {
@@ -1215,7 +1233,7 @@
       "source_file": "tests\\test_pos_core.py",
       "source_location": "L37",
       "id": "tests_test_pos_core_test_30ml_60ml_custom_discount_extra_charge_reprint_and_settle",
-      "community": 5,
+      "community": 6,
       "norm_label": "test_30ml_60ml_custom_discount_extra_charge_reprint_and_settle()"
     },
     {
@@ -1224,7 +1242,7 @@
       "source_file": "tests\\test_pos_core.py",
       "source_location": "L85",
       "id": "tests_test_pos_core_test_reassign_bill_staff_updates_table_and_occupied_status",
-      "community": 5,
+      "community": 6,
       "norm_label": "test_reassign_bill_staff_updates_table_and_occupied_status()"
     },
     {
@@ -1233,7 +1251,7 @@
       "source_file": "tests\\test_pos_core.py",
       "source_location": "L102",
       "id": "tests_test_pos_core_test_staff_add_and_dismiss",
-      "community": 5,
+      "community": 6,
       "norm_label": "test_staff_add_and_dismiss()"
     },
     {
@@ -1242,7 +1260,7 @@
       "source_file": "tests\\test_pos_core.py",
       "source_location": "L118",
       "id": "tests_test_pos_core_test_delete_tables_delete_offer_and_auto_gst_recalc",
-      "community": 5,
+      "community": 6,
       "norm_label": "test_delete_tables_delete_offer_and_auto_gst_recalc()"
     },
     {
@@ -1251,7 +1269,7 @@
       "source_file": "tests\\test_pos_core.py",
       "source_location": "L145",
       "id": "tests_test_pos_core_test_same_staff_multiple_tables_preserved_and_daily_staff_sales",
-      "community": 5,
+      "community": 6,
       "norm_label": "test_same_staff_multiple_tables_preserved_and_daily_staff_sales()"
     },
     {
@@ -1260,7 +1278,7 @@
       "source_file": "tests\\test_pos_core.py",
       "source_location": "L1",
       "id": "tests_test_pos_core_rationale_1",
-      "community": 5,
+      "community": 6,
       "norm_label": "automated tests for copperbar offline pos."
     },
     {
@@ -1403,7 +1421,7 @@
       "file_type": "code",
       "source_file": "tests\\test_pos_core.py",
       "source_location": "L25",
-      "community": 5,
+      "community": 6,
       "norm_label": "test_smart_search_cheese_balls_ranks_first()",
       "id": "tests_test_pos_core_test_smart_search_cheese_balls_ranks_first"
     },
@@ -1412,7 +1430,7 @@
       "file_type": "code",
       "source_file": "tests\\test_pos_core.py",
       "source_location": "L39",
-      "community": 5,
+      "community": 6,
       "norm_label": "test_billing_discount_reprint_and_settle()",
       "id": "tests_test_pos_core_test_billing_discount_reprint_and_settle"
     },
@@ -1421,7 +1439,7 @@
       "file_type": "code",
       "source_file": "tests\\test_pos_core.py",
       "source_location": "L90",
-      "community": 5,
+      "community": 6,
       "norm_label": "test_gst_rate_change_and_monthly_pnl()",
       "id": "tests_test_pos_core_test_gst_rate_change_and_monthly_pnl"
     }
@@ -2200,9 +2218,9 @@
       "source_file": "backend\\database.py",
       "source_location": "L175",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_database_rationale_175",
-      "target": "backend_database_ensure_migrations",
-      "confidence_score": 1.0
+      "target": "backend_database_ensure_migrations"
     },
     {
       "relation": "rationale_for",
@@ -3331,6 +3349,26 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "static\\app.js",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "static_app_js",
+      "target": "static_app_savelocalbill",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L30",
+      "weight": 1.0,
+      "source": "static_app_js",
+      "target": "static_app_clearlocalbill",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
       "source_location": "L14",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -3716,6 +3754,28 @@
       "confidence_score": 1.0,
       "source": "static_app_js",
       "target": "static_app_populateinventoryitemselect"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L351",
+      "weight": 1.0,
+      "source": "static_app_opentablebill",
+      "target": "static_app_savelocalbill",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L499",
+      "weight": 1.0,
+      "source": "static_app_renderactivebill",
+      "target": "static_app_savelocalbill",
+      "confidence_score": 1.0
     },
     {
       "relation": "calls",
@@ -4674,9 +4734,9 @@
       "source_file": "tests\\test_pos_core.py",
       "source_location": "L145",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "tests_test_pos_core_py",
-      "target": "tests_test_pos_core_test_same_staff_multiple_tables_preserved_and_daily_staff_sales",
-      "confidence_score": 1.0
+      "target": "tests_test_pos_core_test_same_staff_multiple_tables_preserved_and_daily_staff_sales"
     },
     {
       "relation": "rationale_for",

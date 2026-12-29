@@ -912,8 +912,9 @@ def daily_report(date: Optional[str] = Query(default=None)):
     target_date = date or datetime.now().strftime("%Y-%m-%d")
     conn = get_connection()
     try:
+        date_expr = "substr(COALESCE(closed_at, created_at), 1, 10)"
         summary = conn.execute(
-            """
+            f"""
             SELECT
                 COUNT(*) AS bill_count,
                 COALESCE(SUM(subtotal), 0) AS gross_sales,
@@ -924,27 +925,27 @@ def daily_report(date: Optional[str] = Query(default=None)):
                 COALESCE(SUM(grand_total), 0) AS net_revenue,
                 COALESCE(SUM(total_cost), 0) AS total_cogs
             FROM bills
-            WHERE status != 'CANCELLED' AND substr(created_at, 1, 10) = ?
+            WHERE status != 'CANCELLED' AND {date_expr} = ?
             """,
             (target_date,),
         ).fetchone()
 
         pay_rows = conn.execute(
-            """
+            f"""
             SELECT payment_mode, COUNT(*) AS count, COALESCE(SUM(grand_total), 0) AS total
             FROM bills
-            WHERE status != 'CANCELLED' AND substr(created_at, 1, 10) = ?
+            WHERE status != 'CANCELLED' AND {date_expr} = ?
             GROUP BY payment_mode
             """,
             (target_date,),
         ).fetchall()
 
         top_items = conn.execute(
-            """
+            f"""
             SELECT bi.item_name, bi.item_type, SUM(bi.qty) AS qty_sold, SUM(bi.line_total) AS revenue
             FROM bill_items bi
             JOIN bills b ON b.id = bi.bill_id
-            WHERE b.status != 'CANCELLED' AND substr(b.created_at, 1, 10) = ?
+            WHERE b.status != 'CANCELLED' AND substr(COALESCE(b.closed_at, b.created_at), 1, 10) = ?
             GROUP BY bi.menu_item_id, bi.item_name, bi.item_type, bi.size_label
             ORDER BY qty_sold DESC
             LIMIT 10
@@ -953,7 +954,7 @@ def daily_report(date: Optional[str] = Query(default=None)):
         ).fetchall()
 
         staff_rows = conn.execute(
-            """
+            f"""
             SELECT COALESCE(NULLIF(b.staff_name, ''), s.name, 'Unassigned') AS staff_name,
                    COUNT(*) AS bills_handled,
                    COALESCE(SUM(b.grand_total), 0) AS total_sales,
@@ -961,7 +962,7 @@ def daily_report(date: Optional[str] = Query(default=None)):
                    COALESCE(SUM(CASE WHEN b.status IN ('OPEN', 'PRINTED') THEN b.grand_total ELSE 0 END), 0) AS open_sales
             FROM bills b
             LEFT JOIN staff s ON s.id = b.staff_id
-            WHERE b.status != 'CANCELLED' AND substr(b.created_at, 1, 10) = ?
+            WHERE b.status != 'CANCELLED' AND substr(COALESCE(b.closed_at, b.created_at), 1, 10) = ?
             GROUP BY COALESCE(b.staff_id, 0), COALESCE(NULLIF(b.staff_name, ''), s.name, 'Unassigned')
             ORDER BY total_sales DESC
             """,
@@ -984,12 +985,29 @@ def daily_report(date: Optional[str] = Query(default=None)):
 
 
 @app.get("/api/reports/monthly")
-def monthly_report(month: Optional[str] = Query(default=None)):
+def monthly_report(
+    month: Optional[str] = Query(default=None),
+    start_date: Optional[str] = Query(default=None),
+    end_date: Optional[str] = Query(default=None),
+):
     target_month = month or datetime.now().strftime("%Y-%m")
     conn = get_connection()
     try:
+        if start_date and end_date:
+            bill_where = "status != 'CANCELLED' AND substr(COALESCE(closed_at, created_at), 1, 10) BETWEEN ? AND ?"
+            bill_params = (start_date, end_date)
+            inv_where = "substr(created_at, 1, 10) BETWEEN ? AND ?"
+            exp_where = "expense_date BETWEEN ? AND ?"
+            period_label = f"{start_date} to {end_date}"
+        else:
+            bill_where = "status != 'CANCELLED' AND substr(COALESCE(closed_at, created_at), 1, 7) = ?"
+            bill_params = (target_month,)
+            inv_where = "substr(created_at, 1, 7) = ?"
+            exp_where = "substr(expense_date, 1, 7) = ?"
+            period_label = target_month
+
         sales = conn.execute(
-            """
+            f"""
             SELECT
                 COUNT(*) AS bill_count,
                 COALESCE(SUM(subtotal), 0) AS gross_sales,
@@ -998,33 +1016,35 @@ def monthly_report(month: Optional[str] = Query(default=None)):
                 COALESCE(SUM(grand_total), 0) AS total_collected,
                 COALESCE(SUM(total_cost), 0) AS total_cogs
             FROM bills
-            WHERE status != 'CANCELLED' AND substr(created_at, 1, 7) = ?
+            WHERE {bill_where}
             """,
-            (target_month,),
+            bill_params,
         ).fetchone()
 
         inv_spend = conn.execute(
-            "SELECT COALESCE(SUM(cost_paid), 0) AS inventory_paid FROM stock_purchases WHERE substr(created_at, 1, 7) = ?",
-            (target_month,),
+            f"SELECT COALESCE(SUM(cost_paid), 0) AS inventory_paid FROM stock_purchases WHERE {inv_where}",
+            bill_params,
         ).fetchone()["inventory_paid"]
 
         exp_total = conn.execute(
-            "SELECT COALESCE(SUM(amount), 0) AS total_expenses FROM expenses WHERE substr(expense_date, 1, 7) = ?",
-            (target_month,),
+            f"SELECT COALESCE(SUM(amount), 0) AS total_expenses FROM expenses WHERE {exp_where}",
+            bill_params,
         ).fetchone()["total_expenses"]
 
         daily_trend = conn.execute(
-            """
-            SELECT substr(created_at, 1, 10) AS day,
+            f"""
+            SELECT substr(COALESCE(closed_at, created_at), 1, 10) AS day,
                    COUNT(*) AS bills,
+                   COALESCE(SUM(offer_discount + discount_amount), 0) AS discounts,
+                   COALESCE(SUM(total_tax), 0) AS tax,
                    COALESCE(SUM(grand_total), 0) AS revenue,
                    COALESCE(SUM(total_cost), 0) AS cogs
             FROM bills
-            WHERE status != 'CANCELLED' AND substr(created_at, 1, 7) = ?
+            WHERE {bill_where}
             GROUP BY day
             ORDER BY day ASC
             """,
-            (target_month,),
+            bill_params,
         ).fetchall()
 
         s = dict(sales)
@@ -1034,6 +1054,7 @@ def monthly_report(month: Optional[str] = Query(default=None)):
 
         return {
             "month": target_month,
+            "period": period_label,
             "summary": {
                 **s,
                 "net_sales_ex_tax": net_sales_ex_tax,

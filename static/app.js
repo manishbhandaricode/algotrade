@@ -1,4 +1,13 @@
 const LOCAL_BILLS_KEY = "copperbar_open_bills_v1";
+const SETTLED_BILLS_KEY = "copperbar_settled_bills_v1";
+
+function todayLocal() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
 
 const state = {
   menu: [],
@@ -9,10 +18,24 @@ const state = {
   settings: {},
   activeBill: null,
   localBills: JSON.parse(localStorage.getItem(LOCAL_BILLS_KEY) || "{}"),
+  settledBills: JSON.parse(localStorage.getItem(SETTLED_BILLS_KEY) || "[]"),
+  lastMonthlyData: null,
   selectedType: "ALL",
   selectedCategory: "ALL",
   kbIndex: -1, // Only highlight when actively navigating search via keyboard
 };
+
+function saveSettledBillLocal(bill) {
+  if (!bill) return;
+  const record = {
+    ...bill,
+    settled_date: todayLocal(),
+  };
+  state.settledBills = [record, ...state.settledBills.filter((x) => x.bill_number !== bill.bill_number)].slice(0, 500);
+  try {
+    localStorage.setItem(SETTLED_BILLS_KEY, JSON.stringify(state.settledBills));
+  } catch (_) {}
+}
 
 function saveLocalBill(bill) {
   if (!bill) return;
@@ -117,15 +140,20 @@ function runPosSearchLocal(fromTyping = false) {
 // Init & Navigation
 // ---------------------------------------------------------------------------
 async function initApp() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayLocal();
+  const monthStart = `${today.slice(0, 7)}-01`;
   $("reportDateInput").value = today;
   $("reportMonthInput").value = today.slice(0, 7);
+  $("reportFromDate").value = monthStart;
+  $("reportToDate").value = today;
 
   setupNavigation();
   setupPosEvents();
   setupManagementEvents();
 
   await Promise.all([loadSettings(), loadStaff(), loadTables(), loadOffers(), loadMenu()]);
+  // Preload daily & monthly reports in background so switching tabs is instant
+  Promise.all([loadDailyReport(), loadMonthlyReport()]).catch(() => {});
 }
 
 function setupNavigation() {
@@ -270,15 +298,43 @@ function recalculateBillLocally() {
   const b = state.activeBill;
   if (!b) return;
   let subtotal = 0;
+  let eligibleOfferBase = 0;
   let foodTax = 0;
   let liquorTax = 0;
+
+  const offer = b.offer_id ? state.offers.find((o) => Number(o.id) === Number(b.offer_id)) : null;
+
   for (const it of b.items) {
     const lineSub = Math.round(Number(it.qty) * Number(it.unit_price) * 100) / 100;
     it.line_subtotal = lineSub;
     subtotal += lineSub;
+    if (offer) {
+      const target = (offer.applies_to || "ALL").toUpperCase();
+      if (
+        target === "ALL" ||
+        ((target === "FOOD" || target === "LIQUOR") && (it.item_type || "").toUpperCase() === target) ||
+        (it.category || "").toUpperCase() === target
+      ) {
+        eligibleOfferBase += lineSub;
+      }
+    }
   }
   b.subtotal = Math.round(subtotal * 100) / 100;
-  const afterOffer = Math.max(0, b.subtotal - Number(b.offer_discount || 0));
+
+  let offerDiscount = 0;
+  if (offer && b.subtotal > 0) {
+    b.offer_name = offer.name;
+    if (offer.discount_type === "PERCENT") {
+      offerDiscount = Math.round(eligibleOfferBase * (Number(offer.discount_value) / 100) * 100) / 100;
+    } else {
+      offerDiscount = Math.min(Number(offer.discount_value), eligibleOfferBase);
+    }
+  } else {
+    b.offer_name = "";
+  }
+  b.offer_discount = offerDiscount;
+
+  const afterOffer = Math.max(0, b.subtotal - offerDiscount);
   let manualDisc = 0;
   if ((b.discount_type || "PERCENT") === "PERCENT") {
     manualDisc = Math.round(afterOffer * (Math.min(100, Math.max(0, Number(b.discount_value || 0))) / 100) * 100) / 100;
@@ -740,55 +796,95 @@ function setupPosEvents() {
     });
   });
 
-  $("billOfferSelect").addEventListener("change", async () => {
+  $("billOfferSelect").addEventListener("change", () => {
     if (!state.activeBill) return;
     const val = $("billOfferSelect").value;
-    state.activeBill = await api(`/api/bills/${state.activeBill.id}`, {
-      method: "PUT",
-      body: JSON.stringify(val ? { offer_id: Number(val) } : { clear_offer: true }),
-    });
+    state.activeBill.offer_id = val ? Number(val) : null;
+    recalculateBillLocally();
     renderActiveBill();
     syncTableCardLocally();
+    const billId = state.activeBill.id;
+    enqueueBillSync(async () => {
+      const serverBill = await api(`/api/bills/${billId}`, {
+        method: "PUT",
+        body: JSON.stringify(val ? { offer_id: Number(val) } : { clear_offer: true }),
+      });
+      if (state.activeBill && state.activeBill.id === billId) {
+        state.activeBill = serverBill;
+        renderActiveBill();
+        syncTableCardLocally();
+      }
+    });
   });
 
-  $("btnApplyDiscount").addEventListener("click", async () => {
+  $("btnApplyDiscount").addEventListener("click", () => {
     if (!state.activeBill) return;
-    state.activeBill = await api(`/api/bills/${state.activeBill.id}`, {
-      method: "PUT",
-      body: JSON.stringify({
-        discount_label: $("billDiscountLabel").value,
-        discount_type: $("billDiscountType").value,
-        discount_value: Number($("billDiscountValue").value || 0),
-      }),
-    });
+    state.activeBill.discount_label = $("billDiscountLabel").value;
+    state.activeBill.discount_type = $("billDiscountType").value;
+    state.activeBill.discount_value = Number($("billDiscountValue").value || 0);
+    recalculateBillLocally();
     renderActiveBill();
     syncTableCardLocally();
-    toast("Special discount updated!");
+    toast("Special discount applied!");
+    const billId = state.activeBill.id;
+    const payload = {
+      discount_label: state.activeBill.discount_label,
+      discount_type: state.activeBill.discount_type,
+      discount_value: state.activeBill.discount_value,
+    };
+    enqueueBillSync(async () => {
+      const serverBill = await api(`/api/bills/${billId}`, { method: "PUT", body: JSON.stringify(payload) });
+      if (state.activeBill && state.activeBill.id === billId) {
+        state.activeBill = serverBill;
+        renderActiveBill();
+        syncTableCardLocally();
+      }
+    });
   });
 
-  $("btnClearDiscount").addEventListener("click", async () => {
+  $("btnClearDiscount").addEventListener("click", () => {
     if (!state.activeBill) return;
-    state.activeBill = await api(`/api/bills/${state.activeBill.id}`, {
-      method: "PUT",
-      body: JSON.stringify({ discount_label: "", discount_value: 0 }),
-    });
+    state.activeBill.discount_label = "";
+    state.activeBill.discount_value = 0;
+    recalculateBillLocally();
     renderActiveBill();
     syncTableCardLocally();
     toast("Discount removed.");
+    const billId = state.activeBill.id;
+    enqueueBillSync(async () => {
+      const serverBill = await api(`/api/bills/${billId}`, {
+        method: "PUT",
+        body: JSON.stringify({ discount_label: "", discount_value: 0 }),
+      });
+      if (state.activeBill && state.activeBill.id === billId) {
+        state.activeBill = serverBill;
+        renderActiveBill();
+        syncTableCardLocally();
+      }
+    });
   });
 
-  $("btnApplyExtra").addEventListener("click", async () => {
+  $("btnApplyExtra").addEventListener("click", () => {
     if (!state.activeBill) return;
-    state.activeBill = await api(`/api/bills/${state.activeBill.id}`, {
-      method: "PUT",
-      body: JSON.stringify({
-        extra_charge_label: $("billExtraLabel").value,
-        extra_charge_amount: Number($("billExtraAmount").value || 0),
-      }),
-    });
+    state.activeBill.extra_charge_label = $("billExtraLabel").value;
+    state.activeBill.extra_charge_amount = Number($("billExtraAmount").value || 0);
+    recalculateBillLocally();
     renderActiveBill();
     syncTableCardLocally();
     toast("Extra charge updated.");
+    const billId = state.activeBill.id;
+    const payload = {
+      extra_charge_label: state.activeBill.extra_charge_label,
+      extra_charge_amount: state.activeBill.extra_charge_amount,
+    };
+    enqueueBillSync(async () => {
+      const serverBill = await api(`/api/bills/${billId}`, { method: "PUT", body: JSON.stringify(payload) });
+      if (state.activeBill && state.activeBill.id === billId) {
+        state.activeBill = serverBill;
+        renderActiveBill();
+        syncTableCardLocally();
+      }
+    });
   });
 
   document.querySelectorAll(".pay-btn").forEach((pb) => {
@@ -819,15 +915,16 @@ function setupPosEvents() {
     if (!state.activeBill) return;
     await billSyncQueue;
     const mode = state.activeBill.payment_mode || "CASH";
-    await api(`/api/bills/${state.activeBill.id}/settle`, {
+    const settled = await api(`/api/bills/${state.activeBill.id}/settle`, {
       method: "POST",
       body: JSON.stringify({ payment_mode: mode }),
     });
     clearLocalBill(state.activeBill);
+    saveSettledBillLocal(settled);
     toast(`Bill ${state.activeBill.bill_number} settled (${mode})`);
     state.activeBill = null;
     renderActiveBill();
-    await Promise.all([loadTables(), loadStaff()]);
+    await Promise.all([loadTables(), loadStaff(), loadDailyReport(), loadMonthlyReport()]);
   });
 
   $("btnCancelBill").addEventListener("click", async () => {
@@ -1105,9 +1202,39 @@ function renderOffersTable() {
 }
 
 async function loadDailyReport() {
-  const dt = $("reportDateInput").value || new Date().toISOString().slice(0, 10);
+  const dt = $("reportDateInput").value || todayLocal();
   const data = await api(`/api/reports/daily?date=${dt}`);
   const s = data.summary;
+
+  // On serverless (Vercel), if local settledBills has bills for `dt` not counted in server summary, merge them
+  const localForDay = state.settledBills.filter((b) => (b.settled_date || "").slice(0, 10) === dt);
+  if (s.bill_count === 0 && localForDay.length > 0) {
+    s.bill_count = localForDay.length;
+    s.net_revenue = localForDay.reduce((a, b) => a + Number(b.grand_total || 0), 0);
+    s.total_tax = localForDay.reduce((a, b) => a + Number(b.total_tax || 0), 0);
+    s.total_discounts = localForDay.reduce((a, b) => a + Number(b.offer_discount || 0) + Number(b.discount_amount || 0), 0);
+    s.total_cogs = localForDay.reduce((a, b) => a + Number(b.total_cost || 0), 0);
+    s.estimated_profit = s.net_revenue - s.total_tax - s.total_cogs;
+
+    const staffMap = new Map();
+    const itemMap = new Map();
+    for (const b of localForDay) {
+      const sn = b.staff_name || "Unassigned";
+      const cur = staffMap.get(sn) || { staff_name: sn, bills_handled: 0, total_sales: 0 };
+      cur.bills_handled += 1;
+      cur.total_sales += Number(b.grand_total || 0);
+      staffMap.set(sn, cur);
+      for (const it of b.items || []) {
+        const ic = itemMap.get(it.item_name) || { item_name: it.item_name, qty_sold: 0, revenue: 0 };
+        ic.qty_sold += Number(it.qty || 0);
+        ic.revenue += Number(it.line_total || it.line_subtotal || 0);
+        itemMap.set(it.item_name, ic);
+      }
+    }
+    data.staff_performance = Array.from(staffMap.values());
+    data.top_items = Array.from(itemMap.values()).sort((a, b) => b.qty_sold - a.qty_sold);
+  }
+
   $("dailyKpis").innerHTML = `
     <div class="kpi-card"><div class="kpi-label">Bills</div><div class="kpi-val">${s.bill_count}</div></div>
     <div class="kpi-card"><div class="kpi-label">Net Revenue</div><div class="kpi-val">${money(s.net_revenue)}</div></div>
@@ -1125,8 +1252,12 @@ async function loadDailyReport() {
 }
 
 async function loadMonthlyReport() {
-  const m = $("reportMonthInput").value || new Date().toISOString().slice(0, 7);
-  const data = await api(`/api/reports/monthly?month=${m}`);
+  const m = $("reportMonthInput").value || todayLocal().slice(0, 7);
+  const fromD = $("reportFromDate").value;
+  const toD = $("reportToDate").value;
+  const qs = fromD && toD ? `month=${m}&start_date=${fromD}&end_date=${toD}` : `month=${m}`;
+  const data = await api(`/api/reports/monthly?${qs}`);
+  state.lastMonthlyData = data;
   const s = data.summary;
   $("monthlyKpis").innerHTML = `
     <div class="kpi-card"><div class="kpi-label">Total Collected</div><div class="kpi-val">${money(s.total_collected)}</div></div>
@@ -1136,9 +1267,46 @@ async function loadMonthlyReport() {
   `;
   const pnl = s.net_profit_loss;
   const cls = pnl >= 0 ? "profit" : "loss";
-  const label = pnl >= 0 ? "NET MONTHLY PROFIT" : "NET MONTHLY LOSS";
+  const label = pnl >= 0 ? "NET PROFIT" : "NET LOSS";
   $("monthlyPnlBanner").className = `pnl-banner ${cls}`;
-  $("monthlyPnlBanner").innerHTML = `<span>${label} (${m})</span><span>${money(pnl)}</span>`;
+  $("monthlyPnlBanner").innerHTML = `<span>${label} (${data.period || m})</span><span>${money(pnl)}</span>`;
+
+  $("monthlyDailyTrendBody").innerHTML = (data.daily_trend || []).length
+    ? data.daily_trend
+        .map(
+          (d) => `<tr>
+            <td>${d.day}</td>
+            <td>${d.bills}</td>
+            <td>${money(d.discounts)}</td>
+            <td>${money(d.tax)}</td>
+            <td><strong>${money(d.revenue)}</strong></td>
+            <td>${money(d.cogs)}</td>
+          </tr>`
+        )
+        .join("")
+    : `<tr><td colspan="6" class="muted">No sales in selected date range</td></tr>`;
+}
+
+function exportMonthlyCsv() {
+  const data = state.lastMonthlyData;
+  if (!data) return;
+  const rows = [
+    ["Period", data.period || data.month],
+    ["Total Collected", data.summary.total_collected],
+    ["Net Sales (Ex-Tax)", data.summary.net_sales_ex_tax],
+    ["COGS", data.summary.total_cogs],
+    ["Operating Expenses", data.summary.operating_expenses],
+    ["Net Profit / Loss", data.summary.net_profit_loss],
+    [],
+    ["Date", "Bills", "Discounts", "Tax", "Revenue", "COGS"],
+    ...(data.daily_trend || []).map((d) => [d.day, d.bills, d.discounts, d.tax, d.revenue, d.cogs]),
+  ];
+  const csv = rows.map((r) => r.join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `CopperBar_Report_${data.period || data.month}.csv`;
+  a.click();
 }
 
 function setupManagementEvents() {
@@ -1180,8 +1348,19 @@ function setupManagementEvents() {
     await Promise.all([loadTables(), loadStaff()]);
   });
 
+  $("reportMonthInput").addEventListener("change", () => {
+    const m = $("reportMonthInput").value;
+    if (!m) return;
+    const [y, mo] = m.split("-").map(Number);
+    const lastDay = new Date(y, mo, 0).getDate();
+    $("reportFromDate").value = `${m}-01`;
+    $("reportToDate").value = `${m}-${String(lastDay).padStart(2, "0")}`;
+    loadMonthlyReport();
+  });
+
   $("btnLoadDaily").addEventListener("click", loadDailyReport);
   $("btnLoadMonthly").addEventListener("click", loadMonthlyReport);
+  $("btnExportMonthlyCsv").addEventListener("click", exportMonthlyCsv);
 
   $("expenseForm").addEventListener("submit", async (e) => {
     e.preventDefault();

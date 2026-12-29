@@ -165,3 +165,17 @@ def test_same_staff_multiple_tables_preserved_and_daily_staff_sales(client: Test
     rahul = next(s for s in daily["staff_performance"] if s["staff_name"] == "Rahul Sharma")
     assert rahul["bills_handled"] == 2
     assert rahul["total_sales"] == b1_again["grand_total"] + (cc["selling_price"] * 1.05)
+
+    # Settle b1 and confirm it still shows in today's daily report + custom-range monthly report
+    client.post(f"/api/bills/{b1['id']}/settle", json={"payment_mode": "CASH"})
+    daily_after = client.get("/api/reports/daily").json()
+    assert daily_after["summary"]["bill_count"] == 2
+
+    today_str = daily_after["date"]
+    custom_monthly = client.get(
+        "/api/reports/monthly",
+        params={"start_date": today_str, "end_date": today_str},
+    ).json()
+    assert custom_monthly["period"] == f"{today_str} to {today_str}"
+    assert custom_monthly["summary"]["bill_count"] == 2
+    assert len(custom_monthly["daily_trend"]) == 1

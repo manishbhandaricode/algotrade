@@ -352,14 +352,30 @@
 
         <div class="panel">
           <div class="panel-header">
-            <h3>Monthly Sales &amp; Net Profit / Loss</h3>
-            <div class="row-gap">
-              <input type="month" id="reportMonthInput" class="input-sm" />
-              <button class="btn btn-sm btn-outline" id="btnLoadMonthly">Load Month</button>
+            <div>
+              <h3>Monthly Sales &amp; Net Profit / Loss</h3>
+              <p class="muted" style="margin:0;">Generate full-month or mid-month report up to any selected date</p>
+            </div>
+            <div class="row-gap" style="flex-wrap:wrap;">
+              <input type="month" id="reportMonthInput" class="input-sm" title="Quick pick month" />
+              <input type="date" id="reportFromDate" class="input-sm" title="From date" />
+              <input type="date" id="reportToDate" class="input-sm" title="To date" />
+              <button class="btn btn-sm btn-primary" id="btnLoadMonthly">Generate Report</button>
+              <button class="btn btn-sm btn-outline" id="btnExportMonthlyCsv">Export CSV</button>
             </div>
           </div>
           <div class="kpi-grid" id="monthlyKpis"></div>
           <div class="pnl-banner" id="monthlyPnlBanner"></div>
+
+          <div style="margin-bottom:12px;">
+            <h4>Day-by-Day Sales Breakdown</h4>
+            <div class="table-wrap" style="max-height:190px;">
+              <table class="data-table compact">
+                <thead><tr><th>Date</th><th>Bills</th><th>Discounts</th><th>Tax</th><th>Revenue</th><th>COGS</th></tr></thead>
+                <tbody id="monthlyDailyTrendBody"></tbody>
+              </table>
+            </div>
+          </div>
 
           <div class="expense-box">
             <h4>Log Monthly Operating Expense (Rent, Salary, Electricity, etc.)</h4>
