@@ -14,21 +14,20 @@
         <div class="brand-logo">CB</div>
         <div>
           <div class="brand-title" id="brandName">The Copper Barrel &amp; Kitchen</div>
-          <div class="brand-sub">100% Offline Private POS &bull; Local SQLite</div>
+          <div class="brand-sub">Offline Private POS &bull; Light &amp; Fast</div>
         </div>
       </div>
 
       <nav class="nav-tabs" id="navTabs">
         <button class="nav-btn active" data-tab="pos">POS &amp; Billing</button>
         <button class="nav-btn" data-tab="menu">Menu &amp; Prices</button>
-        <button class="nav-btn" data-tab="inventory">Stock &amp; Purchases</button>
         <button class="nav-btn" data-tab="staff">Staff &amp; Tables</button>
         <button class="nav-btn" data-tab="offers">Offers &amp; GST</button>
         <button class="nav-btn" data-tab="reports">Daily &amp; Monthly P&amp;L</button>
       </nav>
 
       <div class="topbar-actions">
-        <span class="offline-pill" title="All data stays on this PC">OFFLINE PRIVATE</span>
+        <span class="offline-pill" title="All data stays on this PC">OFFLINE</span>
         <button class="btn btn-ghost btn-sm" id="btnBackup" title="Save local database backup">Backup DB</button>
       </div>
     </header>
@@ -36,20 +35,16 @@
     <!-- TAB 1: POS & BILLING -->
     <main class="tab-view active" id="tab-pos">
       <div class="pos-layout">
-        <!-- Left: Tables + Smart Search + Menu Grid -->
+        <!-- Left: Tables + Instant Smart Search + Menu Grid -->
         <section class="pos-left">
-          <!-- Table Strip -->
           <div class="panel">
             <div class="panel-header">
               <h3>Floor &amp; Tables</h3>
-              <div class="row-gap">
-                <button class="btn btn-sm btn-outline" id="btnWalkIn">+ Walk-In / Takeaway</button>
-              </div>
+              <button class="btn btn-sm btn-outline" id="btnWalkIn">+ Walk-In / Takeaway</button>
             </div>
             <div class="tables-strip" id="tablesStrip"></div>
           </div>
 
-          <!-- Smart Search & Categories -->
           <div class="panel pos-menu-panel">
             <div class="search-bar-wrap">
               <div class="search-input-box">
@@ -57,7 +52,7 @@
                 <input
                   type="text"
                   id="posSearchInput"
-                  placeholder="Type item, short code (e.g. 'cb' or 'chee' for Cheese Balls) — Press Enter to add top match [Ctrl+K]"
+                  placeholder="Type item or code (e.g. 'cb' or 'chee' for Cheese Balls) — Enter adds top match [Ctrl+K]"
                   autocomplete="off"
                 />
                 <button class="btn-clear" id="btnClearSearch" title="Clear search">&times;</button>
@@ -65,17 +60,16 @@
               <div class="type-toggle">
                 <button class="pill active" data-type="ALL">All</button>
                 <button class="pill" data-type="FOOD">Food</button>
-                <button class="pill" data-type="LIQUOR">Liquor</button>
+                <button class="pill" data-type="LIQUOR">Drinks</button>
               </div>
             </div>
 
             <div class="category-pills" id="categoryPills"></div>
-
             <div class="menu-grid" id="posMenuGrid"></div>
           </div>
         </section>
 
-        <!-- Right: Active Bill -->
+        <!-- Right: Fully Customisable Active Bill -->
         <aside class="pos-right panel">
           <div class="bill-header">
             <div>
@@ -86,30 +80,40 @@
           </div>
 
           <div class="bill-staff-row" id="billStaffRow" style="display:none;">
-            <label>Handled By:</label>
+            <label>Staff:</label>
             <select id="billStaffSelect"></select>
-            <button class="btn btn-xs btn-ghost" id="btnReopenRecent" title="Load a recent/printed bill to edit discount &amp; reprint">Recent Bills</button>
+            <button class="btn btn-xs btn-ghost" id="btnReopenRecent" title="Load any printed or paid bill to edit discount &amp; reprint">Recent Bills</button>
           </div>
 
           <div class="bill-items-list" id="billItemsList">
             <div class="empty-state">No active bill selected. Pick a table on the left.</div>
           </div>
 
-          <!-- Offer & Manual Discount Controls -->
+          <!-- Customisable Offer, Special Discount & Extra Charge -->
           <div class="bill-adjustments" id="billAdjustments" style="display:none;">
             <div class="adj-row">
               <label>Weekly Offer</label>
               <select id="billOfferSelect"></select>
             </div>
             <div class="adj-row">
-              <label>Discount</label>
+              <label>Special Discount</label>
               <div class="discount-inputs">
+                <input type="text" id="billDiscountLabel" placeholder="Reason (e.g. VIP)" />
                 <select id="billDiscountType">
                   <option value="PERCENT">%</option>
                   <option value="FLAT">₹</option>
                 </select>
                 <input type="number" id="billDiscountValue" min="0" step="0.5" value="0" />
-                <button class="btn btn-xs btn-outline" id="btnApplyDiscount">Apply</button>
+                <button class="btn btn-xs btn-primary" id="btnApplyDiscount">Apply</button>
+                <button class="btn btn-xs btn-ghost" id="btnClearDiscount" title="Remove special discount">Clear</button>
+              </div>
+            </div>
+            <div class="adj-row">
+              <label>Extra Charge</label>
+              <div class="discount-inputs">
+                <input type="text" id="billExtraLabel" placeholder="Label (e.g. Corkage)" />
+                <input type="number" id="billExtraAmount" min="0" step="1" value="0" />
+                <button class="btn btn-xs btn-outline" id="btnApplyExtra">Set</button>
               </div>
             </div>
           </div>
@@ -118,10 +122,11 @@
           <div class="bill-totals" id="billTotals" style="display:none;">
             <div class="tot-row"><span>Subtotal</span><span id="totSubtotal">₹0.00</span></div>
             <div class="tot-row disc" id="rowOfferDisc" style="display:none;"><span>Offer Discount</span><span id="totOfferDisc">-₹0.00</span></div>
-            <div class="tot-row disc" id="rowManualDisc" style="display:none;"><span>Manual Discount</span><span id="totManualDisc">-₹0.00</span></div>
+            <div class="tot-row disc" id="rowManualDisc" style="display:none;"><span id="lblManualDisc">Special Discount</span><span id="totManualDisc">-₹0.00</span></div>
             <div class="tot-row" id="rowFoodGst"><span>Food GST</span><span id="totFoodGst">₹0.00</span></div>
             <div class="tot-row" id="rowLiquorTax"><span>Liquor Tax/VAT</span><span id="totLiquorTax">₹0.00</span></div>
             <div class="tot-row" id="rowServiceCharge" style="display:none;"><span>Service Charge</span><span id="totServiceCharge">₹0.00</span></div>
+            <div class="tot-row" id="rowExtraCharge" style="display:none;"><span id="lblExtraCharge">Extra Charge</span><span id="totExtraCharge">₹0.00</span></div>
             <div class="tot-row grand"><span>GRAND TOTAL</span><span id="totGrandTotal">₹0.00</span></div>
           </div>
 
@@ -133,7 +138,7 @@
               <button class="pay-btn" data-pay="CARD">Card</button>
             </div>
             <div class="action-buttons-row">
-              <button class="btn btn-primary" id="btnPrintBill">Print / Reprint Bill</button>
+              <button class="btn btn-primary" id="btnPrintBill">Print / Reprint</button>
               <button class="btn btn-success" id="btnSettleBill">Settle &amp; Paid</button>
               <button class="btn btn-danger btn-sm" id="btnCancelBill">Void</button>
             </div>
@@ -142,17 +147,17 @@
       </div>
     </main>
 
-    <!-- TAB 2: MENU & PRICES -->
+    <!-- TAB 2: MENU & PRICES (5 Food + 5 Drinks demo, editable prices, no stock clutter) -->
     <main class="tab-view" id="tab-menu">
       <div class="panel">
         <div class="panel-header">
           <div>
             <h2>Menu, Cost Price &amp; Selling Price</h2>
-            <p class="muted">Edit selling prices, cost prices, short codes (e.g. CB for Cheese Balls), and stock levels anytime.</p>
+            <p class="muted">Edit Food prices or Drink 30ml / 60ml prices anytime. Add new food or drinks whenever ready.</p>
           </div>
           <div class="row-gap">
             <input type="text" id="menuFilterInput" class="input-sm" placeholder="Filter menu..." />
-            <button class="btn btn-primary" id="btnOpenAddMenu">+ Add Food / Liquor</button>
+            <button class="btn btn-primary" id="btnOpenAddMenu">+ Add Food / Drink</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -163,10 +168,10 @@
                 <th>Item Name</th>
                 <th>Type</th>
                 <th>Category</th>
-                <th>Cost Price (₹)</th>
-                <th>Selling Price (₹)</th>
-                <th>Margin</th>
-                <th>Stock</th>
+                <th>Cost (30ml/Unit)</th>
+                <th>Sell (30ml/Unit)</th>
+                <th>Cost 60ml</th>
+                <th>Sell 60ml</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -176,58 +181,7 @@
       </div>
     </main>
 
-    <!-- TAB 3: STOCK & INVENTORY PURCHASES -->
-    <main class="tab-view" id="tab-inventory">
-      <div class="two-col">
-        <div class="panel">
-          <h3>Record Stock Purchase (Inventory In)</h3>
-          <p class="muted">Log stock bought from suppliers and exact cost paid so monthly P&amp;L tracks your inventory spend.</p>
-          <form id="stockPurchaseForm" class="form-stack">
-            <label>Select Menu Item (optional for general stock)
-              <select id="invItemSelect"></select>
-            </label>
-            <label>Item / Purchase Name
-              <input type="text" id="invItemName" required placeholder="e.g. Kingfisher Ultra Pint (2 Cases)" />
-            </label>
-            <div class="form-row-2">
-              <label>Quantity Added
-                <input type="number" id="invQtyAdded" step="0.5" min="0.1" required value="24" />
-              </label>
-              <label>Total Cost Paid (₹)
-                <input type="number" id="invCostPaid" step="1" min="0" required placeholder="2280" />
-              </label>
-            </div>
-            <label>Supplier Name
-              <input type="text" id="invSupplier" placeholder="e.g. Metro Wholesale / Local Distributor" />
-            </label>
-            <label>Note
-              <input type="text" id="invNote" placeholder="Invoice # or remarks" />
-            </label>
-            <button type="submit" class="btn btn-primary">Add Stock &amp; Log Cost</button>
-          </form>
-        </div>
-
-        <div class="panel">
-          <h3>Recent Stock Purchases</h3>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Item</th>
-                  <th>Qty Added</th>
-                  <th>Cost Paid</th>
-                  <th>Supplier</th>
-                </tr>
-              </thead>
-              <tbody id="purchasesTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </main>
-
-    <!-- TAB 4: STAFF & TABLES -->
+    <!-- TAB 3: STAFF & TABLES (Add & Dismiss Staff) -->
     <main class="tab-view" id="tab-staff">
       <div class="two-col">
         <div class="panel">
@@ -242,7 +196,8 @@
                   <th>Name</th>
                   <th>Role</th>
                   <th>Phone</th>
-                  <th>Assigned Tables</th>
+                  <th>Tables</th>
+                  <th>Action</th>
                 </tr>
               </thead>
               <tbody id="staffTableBody"></tbody>
@@ -272,7 +227,7 @@
       </div>
     </main>
 
-    <!-- TAB 5: OFFERS, GST & PRINTER SETTINGS -->
+    <!-- TAB 4: OFFERS, GST & PRINTER SETTINGS -->
     <main class="tab-view" id="tab-offers">
       <div class="two-col">
         <div class="panel">
@@ -280,7 +235,7 @@
             <h3>Weekly Offers &amp; Happy Hours</h3>
             <button class="btn btn-sm btn-primary" id="btnAddOfferModal">+ New Offer</button>
           </div>
-          <p class="muted">Toggle offers ON/OFF or create day-specific deals (e.g. Wednesday Beer Bash, Happy Hour).</p>
+          <p class="muted">Toggle offers ON/OFF or create day-specific deals.</p>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
@@ -348,10 +303,9 @@
       </div>
     </main>
 
-    <!-- TAB 6: DAILY & MONTHLY P&L REPORTS -->
+    <!-- TAB 5: DAILY & MONTHLY P&L REPORTS -->
     <main class="tab-view" id="tab-reports">
       <div class="reports-grid">
-        <!-- Daily Report -->
         <div class="panel">
           <div class="panel-header">
             <h3>Per-Day Selling Report</h3>
@@ -379,7 +333,6 @@
           </div>
         </div>
 
-        <!-- Monthly P&L -->
         <div class="panel">
           <div class="panel-header">
             <h3>Monthly Sales &amp; Net Profit / Loss</h3>

@@ -6,7 +6,7 @@ import shutil
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
@@ -37,7 +37,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="CopperBar Offline POS", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="CopperBar Offline POS", version="1.1.0", lifespan=lifespan)
 
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -56,9 +56,9 @@ class MenuItemCreate(BaseModel):
     volume_ml: float = 0.0
     cost_price: float = 0.0
     selling_price: float
+    cost_60ml: float = 0.0
+    price_60ml: float = 0.0
     tax_rate: Optional[float] = None
-    stock_qty: float = 0.0
-    low_stock_threshold: float = 5.0
 
 
 class MenuItemUpdate(BaseModel):
@@ -71,9 +71,9 @@ class MenuItemUpdate(BaseModel):
     volume_ml: Optional[float] = None
     cost_price: Optional[float] = None
     selling_price: Optional[float] = None
+    cost_60ml: Optional[float] = None
+    price_60ml: Optional[float] = None
     tax_rate: Optional[float] = None
-    stock_qty: Optional[float] = None
-    low_stock_threshold: Optional[float] = None
     is_active: Optional[int] = None
 
 
@@ -141,10 +141,12 @@ class BillCreate(BaseModel):
 class BillItemAdd(BaseModel):
     menu_item_id: int
     qty: float = 1.0
+    size_ml: Optional[int] = None  # 30 or 60 for LIQUOR
 
 
 class BillItemUpdate(BaseModel):
     qty: Optional[float] = None
+    unit_price: Optional[float] = None
     item_discount_pct: Optional[float] = None
 
 
@@ -152,8 +154,11 @@ class BillUpdate(BaseModel):
     staff_id: Optional[int] = None
     offer_id: Optional[int] = None
     clear_offer: bool = False
+    discount_label: Optional[str] = None
     discount_type: Optional[str] = None
     discount_value: Optional[float] = None
+    extra_charge_label: Optional[str] = None
+    extra_charge_amount: Optional[float] = None
     payment_mode: Optional[str] = None
     note: Optional[str] = None
 
@@ -199,7 +204,6 @@ def list_menu(
             items = [i for i in items if i["is_active"] == 1]
         if q or category != "ALL" or item_type != "ALL":
             if include_inactive:
-                # Filter manually when include_inactive is true
                 return [
                     i
                     for i in items
@@ -221,7 +225,7 @@ def create_menu_item(payload: MenuItemCreate):
             """
             INSERT INTO menu_items (
                 name, short_code, aliases, category, item_type, unit, volume_ml,
-                cost_price, selling_price, tax_rate, stock_qty, low_stock_threshold
+                cost_price, selling_price, cost_60ml, price_60ml, tax_rate
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
@@ -234,9 +238,9 @@ def create_menu_item(payload: MenuItemCreate):
                 payload.volume_ml,
                 payload.cost_price,
                 payload.selling_price,
+                payload.cost_60ml,
+                payload.price_60ml,
                 payload.tax_rate,
-                payload.stock_qty,
-                payload.low_stock_threshold,
             ),
         )
         conn.commit()
@@ -280,7 +284,7 @@ def delete_menu_item(item_id: int):
 
 
 # ---------------------------------------------------------------------------
-# Inventory & Stock Purchases
+# Inventory & Stock Purchases (retained for optional backend use)
 # ---------------------------------------------------------------------------
 @app.get("/api/inventory/purchases")
 def list_stock_purchases(limit: int = 100):
@@ -332,17 +336,19 @@ def record_stock_purchase(payload: StockPurchaseCreate):
 
 
 # ---------------------------------------------------------------------------
-# Staff & Tables
+# Staff & Tables (Add & Dismiss Staff)
 # ---------------------------------------------------------------------------
 @app.get("/api/staff")
-def list_staff():
+def list_staff(include_inactive: bool = False):
     conn = get_connection()
     try:
+        where = "" if include_inactive else "WHERE s.active = 1"
         rows = conn.execute(
-            """
+            f"""
             SELECT s.*, GROUP_CONCAT(t.name, ', ') AS assigned_tables
             FROM staff s
             LEFT JOIN tables t ON t.assigned_staff_id = s.id
+            {where}
             GROUP BY s.id
             ORDER BY s.active DESC, s.name ASC
             """
@@ -357,7 +363,7 @@ def create_staff(payload: StaffCreate):
     conn = get_connection()
     try:
         cur = conn.execute(
-            "INSERT INTO staff (name, role, phone) VALUES (?, ?, ?)",
+            "INSERT INTO staff (name, role, phone, active) VALUES (?, ?, ?, 1)",
             (payload.name.strip(), payload.role.strip(), payload.phone.strip()),
         )
         conn.commit()
@@ -374,11 +380,29 @@ def update_staff(staff_id: int, payload: StaffUpdate):
         if updates:
             cols = ", ".join(f"{k} = ?" for k in updates.keys())
             conn.execute(f"UPDATE staff SET {cols} WHERE id = ?", list(updates.values()) + [staff_id])
+            if updates.get("active") == 0:
+                conn.execute("UPDATE tables SET assigned_staff_id = NULL WHERE assigned_staff_id = ?", (staff_id,))
             conn.commit()
         row = conn.execute("SELECT * FROM staff WHERE id = ?", (staff_id,)).fetchone()
         if not row:
             raise HTTPException(status_code=404, detail="Staff not found")
         return dict(row)
+    finally:
+        conn.close()
+
+
+@app.delete("/api/staff/{staff_id}")
+def dismiss_staff(staff_id: int):
+    """Dismiss a staff member and unassign them from any tables."""
+    conn = get_connection()
+    try:
+        row = conn.execute("SELECT * FROM staff WHERE id = ?", (staff_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Staff not found")
+        conn.execute("UPDATE staff SET active = 0 WHERE id = ?", (staff_id,))
+        conn.execute("UPDATE tables SET assigned_staff_id = NULL WHERE assigned_staff_id = ?", (staff_id,))
+        conn.commit()
+        return {"status": "dismissed", "id": staff_id}
     finally:
         conn.close()
 
@@ -393,7 +417,7 @@ def list_tables():
                    b.id AS active_bill_id, b.bill_number AS active_bill_number,
                    b.grand_total AS active_bill_total, b.status AS active_bill_status
             FROM tables t
-            LEFT JOIN staff s ON s.id = t.assigned_staff_id
+            LEFT JOIN staff s ON s.id = t.assigned_staff_id AND s.active = 1
             LEFT JOIN bills b ON b.id = (
                 SELECT id FROM bills
                 WHERE table_id = t.id AND status IN ('OPEN', 'PRINTED')
@@ -514,7 +538,6 @@ def list_bills(status: Optional[str] = None, limit: int = 50):
 def create_or_get_bill(payload: BillCreate):
     conn = get_connection()
     try:
-        # If table already has an OPEN or PRINTED bill, return it
         if payload.table_id:
             existing = conn.execute(
                 "SELECT id FROM bills WHERE table_id = ? AND status IN ('OPEN', 'PRINTED') ORDER BY id DESC LIMIT 1",
@@ -537,7 +560,7 @@ def create_or_get_bill(payload: BillCreate):
             conn.execute("UPDATE tables SET status = 'OCCUPIED' WHERE id = ?", (payload.table_id,))
 
         if staff_id:
-            stf = conn.execute("SELECT name FROM staff WHERE id = ?", (staff_id,)).fetchone()
+            stf = conn.execute("SELECT name FROM staff WHERE id = ? AND active = 1", (staff_id,)).fetchone()
             if stf:
                 staff_name = stf["name"]
 
@@ -584,43 +607,54 @@ def add_bill_item(bill_id: int, payload: BillItemAdd):
         settings = get_settings_dict(conn)
         tax_rate = resolve_item_tax_rate(item, settings)
 
-        # Merge with existing line item if same menu_item_id
+        # Determine size variant (30ml or 60ml for LIQUOR)
+        size_label = ""
+        display_name = item["name"]
+        unit_price = float(item["selling_price"])
+        cost_price = float(item["cost_price"])
+        if item["item_type"] == "LIQUOR":
+            chosen_ml = payload.size_ml or 30
+            if chosen_ml == 60 and float(item["price_60ml"] or 0) > 0:
+                size_label = "60ml"
+                unit_price = float(item["price_60ml"])
+                cost_price = float(item["cost_60ml"] or cost_price * 2)
+            else:
+                size_label = "30ml"
+            display_name = f"{item['name']} ({size_label})"
+
         existing_line = conn.execute(
-            "SELECT * FROM bill_items WHERE bill_id = ? AND menu_item_id = ?",
-            (bill_id, payload.menu_item_id),
+            "SELECT * FROM bill_items WHERE bill_id = ? AND menu_item_id = ? AND size_label = ?",
+            (bill_id, payload.menu_item_id, size_label),
         ).fetchone()
 
         if existing_line:
             new_qty = float(existing_line["qty"]) + payload.qty
-            conn.execute(
-                "UPDATE bill_items SET qty = ? WHERE id = ?",
-                (new_qty, existing_line["id"]),
-            )
+            conn.execute("UPDATE bill_items SET qty = ? WHERE id = ?", (new_qty, existing_line["id"]))
         else:
             conn.execute(
                 """
                 INSERT INTO bill_items (
-                    bill_id, menu_item_id, item_name, item_type, category,
+                    bill_id, menu_item_id, item_name, size_label, item_type, category,
                     qty, cost_price, unit_price, tax_rate, line_subtotal, line_tax, line_total
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0)
                 """,
                 (
                     bill_id,
                     item["id"],
-                    item["name"],
+                    display_name,
+                    size_label,
                     item["item_type"],
                     item["category"],
                     payload.qty,
-                    item["cost_price"],
-                    item["selling_price"],
+                    cost_price,
+                    unit_price,
                     tax_rate,
                 ),
             )
 
-        # Deduct stock and increment popularity order_count
         conn.execute(
-            "UPDATE menu_items SET stock_qty = MAX(0, stock_qty - ?), order_count = order_count + 1 WHERE id = ?",
-            (payload.qty, item["id"]),
+            "UPDATE menu_items SET order_count = order_count + 1 WHERE id = ?",
+            (item["id"],),
         )
         updated = recalculate_bill(conn, bill_id)
         conn.commit()
@@ -640,19 +674,16 @@ def update_bill_item(bill_id: int, line_id: int, payload: BillItemUpdate):
             raise HTTPException(status_code=404, detail="Bill item not found")
 
         if payload.qty is not None:
-            diff = payload.qty - float(line["qty"])
             if payload.qty <= 0:
-                conn.execute(
-                    "UPDATE menu_items SET stock_qty = stock_qty + ? WHERE id = ?",
-                    (line["qty"], line["menu_item_id"]),
-                )
                 conn.execute("DELETE FROM bill_items WHERE id = ?", (line_id,))
             else:
-                conn.execute(
-                    "UPDATE menu_items SET stock_qty = MAX(0, stock_qty - ?) WHERE id = ?",
-                    (diff, line["menu_item_id"]),
-                )
                 conn.execute("UPDATE bill_items SET qty = ? WHERE id = ?", (payload.qty, line_id))
+
+        if payload.unit_price is not None and (payload.qty is None or payload.qty > 0):
+            conn.execute(
+                "UPDATE bill_items SET unit_price = ? WHERE id = ?",
+                (max(0.0, payload.unit_price), line_id),
+            )
 
         if payload.item_discount_pct is not None and (payload.qty is None or payload.qty > 0):
             conn.execute(
@@ -674,7 +705,7 @@ def remove_bill_item(bill_id: int, line_id: int):
 
 @app.put("/api/bills/{bill_id}")
 def update_bill_details(bill_id: int, payload: BillUpdate):
-    """Update discount (% or ₹), weekly offer, staff, or payment mode on any non-cancelled bill."""
+    """Update special discount label/%/₹, weekly offer, extra charges, staff, or payment mode on any non-cancelled bill."""
     conn = get_connection()
     try:
         bill = conn.execute("SELECT * FROM bills WHERE id = ?", (bill_id,)).fetchone()
@@ -692,10 +723,16 @@ def update_bill_details(bill_id: int, payload: BillUpdate):
         elif payload.offer_id is not None:
             conn.execute("UPDATE bills SET offer_id = ? WHERE id = ?", (payload.offer_id, bill_id))
 
+        if payload.discount_label is not None:
+            conn.execute("UPDATE bills SET discount_label = ? WHERE id = ?", (payload.discount_label.strip(), bill_id))
         if payload.discount_type is not None:
             conn.execute("UPDATE bills SET discount_type = ? WHERE id = ?", (payload.discount_type, bill_id))
         if payload.discount_value is not None:
             conn.execute("UPDATE bills SET discount_value = ? WHERE id = ?", (payload.discount_value, bill_id))
+        if payload.extra_charge_label is not None:
+            conn.execute("UPDATE bills SET extra_charge_label = ? WHERE id = ?", (payload.extra_charge_label.strip(), bill_id))
+        if payload.extra_charge_amount is not None:
+            conn.execute("UPDATE bills SET extra_charge_amount = ? WHERE id = ?", (max(0.0, payload.extra_charge_amount), bill_id))
         if payload.payment_mode is not None:
             conn.execute("UPDATE bills SET payment_mode = ? WHERE id = ?", (payload.payment_mode, bill_id))
         if payload.note is not None:
@@ -760,12 +797,6 @@ def cancel_bill(bill_id: int):
         bill = conn.execute("SELECT * FROM bills WHERE id = ?", (bill_id,)).fetchone()
         if not bill:
             raise HTTPException(status_code=404, detail="Bill not found")
-        items = conn.execute("SELECT * FROM bill_items WHERE bill_id = ?", (bill_id,)).fetchall()
-        for it in items:
-            conn.execute(
-                "UPDATE menu_items SET stock_qty = stock_qty + ? WHERE id = ?",
-                (it["qty"], it["menu_item_id"]),
-            )
         conn.execute("UPDATE bills SET status = 'CANCELLED' WHERE id = ?", (bill_id,))
         if bill["table_id"]:
             conn.execute("UPDATE tables SET status = 'FREE' WHERE id = ?", (bill["table_id"],))
@@ -847,7 +878,7 @@ def daily_report(date: Optional[str] = Query(default=None)):
             FROM bill_items bi
             JOIN bills b ON b.id = bi.bill_id
             WHERE b.status != 'CANCELLED' AND substr(b.created_at, 1, 10) = ?
-            GROUP BY bi.menu_item_id, bi.item_name, bi.item_type
+            GROUP BY bi.menu_item_id, bi.item_name, bi.item_type, bi.size_label
             ORDER BY qty_sold DESC
             LIMIT 10
             """,
@@ -868,7 +899,6 @@ def daily_report(date: Optional[str] = Query(default=None)):
         ).fetchall()
 
         s = dict(summary)
-        # Net sales ex-tax minus COGS = estimated gross profit for the day
         sales_ex_tax = round(s["net_revenue"] - s["total_tax"], 2)
         s["estimated_profit"] = round(sales_ex_tax - s["total_cogs"], 2)
 

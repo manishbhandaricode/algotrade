@@ -1,13 +1,36 @@
 {
-  "scanned_at_utc": "2026-12-29T07:57:07.123994+00:00",
+  "scanned_at_utc": "2026-12-29T09:47:10.092896+00:00",
   "project_name": "algotrade",
   "project_root": "C:\\Users\\manis\\Desktop\\GitHub\\algotrade",
   "has_git": true,
   "in_onedrive_path": false,
-  "total_files": 1,
-  "top_directories": [],
-  "adapters_and_manifests": [],
-  "detected_stacks": [],
-  "top_extensions": {},
-  "recommended_profile": "_template"
+  "total_files": 20,
+  "top_directories": [
+    ".pytest_cache",
+    "backend",
+    "data",
+    "static",
+    "tests"
+  ],
+  "adapters_and_manifests": [
+    "README.md"
+  ],
+  "detected_stacks": [
+    "CSS",
+    "HTML",
+    "JavaScript",
+    "Markdown",
+    "Python"
+  ],
+  "top_extensions": {
+    ".py": 7,
+    ".md": 2,
+    ".db": 2,
+    ".txt": 1,
+    ".bat": 1,
+    ".tag": 1,
+    ".js": 1,
+    ".html": 1
+  },
+  "recommended_profile": "software-engineering"
 }

@@ -1,10 +1,10 @@
-"""Billing calculation engine: GST/VAT split, weekly offers, manual discounts, and stock tracking."""
+"""Billing calculation engine: GST/VAT split, weekly offers, custom discounts, extra charges, and COGS."""
 
 from __future__ import annotations
 
 import sqlite3
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 
 def get_settings_dict(conn: sqlite3.Connection) -> Dict[str, str]:
@@ -36,7 +36,7 @@ def resolve_item_tax_rate(item: sqlite3.Row | Dict[str, Any], settings: Dict[str
 
 
 def recalculate_bill(conn: sqlite3.Connection, bill_id: int) -> Dict[str, Any]:
-    """Recalculate all line items, offer discounts, manual discounts, GST/VAT, and COGS."""
+    """Recalculate all line items, offer discounts, custom discounts, extra charges, GST/VAT, and COGS."""
     bill = conn.execute("SELECT * FROM bills WHERE id = ?", (bill_id,)).fetchone()
     if not bill:
         raise ValueError(f"Bill {bill_id} not found")
@@ -83,7 +83,6 @@ def recalculate_bill(conn: sqlite3.Connection, bill_id: int) -> Dict[str, Any]:
                 "item_type": it["item_type"],
                 "tax_rate": float(it["tax_rate"]),
                 "line_after_item_disc": line_after_item_disc,
-                "applies_offer": applies,
             }
         )
 
@@ -100,7 +99,7 @@ def recalculate_bill(conn: sqlite3.Connection, bill_id: int) -> Dict[str, Any]:
         else:
             offer_discount = min(round(float(offer_row["discount_value"]), 2), eligible_offer_base)
 
-    # 2. Manual bill discount (can be changed anytime before/after printing!)
+    # 2. Custom / Special bill discount (editable anytime before or after printing)
     after_offer = max(0.0, round(raw_subtotal - offer_discount, 2))
     disc_type = bill["discount_type"] or "PERCENT"
     disc_val = float(bill["discount_value"] or 0.0)
@@ -134,8 +133,9 @@ def recalculate_bill(conn: sqlite3.Connection, bill_id: int) -> Dict[str, Any]:
     food_tax = round(food_tax, 2)
     liquor_tax = round(liquor_tax, 2)
     service_charge = round(taxable_total * (service_charge_rate / 100.0), 2)
+    extra_charge = round(max(0.0, float(bill["extra_charge_amount"] or 0.0)), 2)
     total_tax = round(food_tax + liquor_tax, 2)
-    grand_total = round(taxable_total + total_tax + service_charge, 2)
+    grand_total = round(taxable_total + total_tax + service_charge + extra_charge, 2)
 
     now_iso = datetime.now().isoformat(timespec="seconds")
     conn.execute(

@@ -18,7 +18,7 @@ function toast(msg) {
   el.textContent = msg;
   el.style.display = "block";
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => (el.style.display = "none"), 2600);
+  toast._t = setTimeout(() => (el.style.display = "none"), 2400);
 }
 
 async function api(url, opts = {}) {
@@ -39,6 +39,48 @@ function money(val) {
 }
 
 // ---------------------------------------------------------------------------
+// Zero-lag Client-Side Smart Search (Tuned for old PCs — no HTTP per keystroke)
+// ---------------------------------------------------------------------------
+function scoreItemLocal(item, query) {
+  const q = query.trim().toLowerCase();
+  if (!q) return 1 + Number(item.order_count || 0) * 0.1;
+
+  const name = (item.name || "").toLowerCase();
+  const code = (item.short_code || "").toLowerCase();
+  const aliases = (item.aliases || "").toLowerCase();
+  const cat = (item.category || "").toLowerCase();
+  const words = name.split(/\s+/).filter(Boolean);
+  const initials = words.map((w) => w[0]).join("");
+  const pop = Math.min(Number(item.order_count || 0) * 0.05, 15);
+
+  if (code && q === code) return 200 + pop;
+  if (code && code.startsWith(q)) return 160 + pop;
+  if (initials === q) return 155 + pop;
+  if (initials.startsWith(q)) return 135 + pop;
+  if (name.startsWith(q)) return 120 + pop;
+  if (words.some((w) => w.startsWith(q))) return 100 + pop;
+  if (name.includes(q)) return 80 + pop;
+  if (aliases.includes(q)) return 65 + pop;
+  if (cat.includes(q)) return 50 + pop;
+  return 0;
+}
+
+function runPosSearchLocal() {
+  const q = $("posSearchInput").value.trim();
+  const scored = [];
+  for (const item of state.menu) {
+    if (state.selectedType !== "ALL" && item.item_type !== state.selectedType) continue;
+    if (state.selectedCategory !== "ALL" && item.category !== state.selectedCategory) continue;
+    const sc = scoreItemLocal(item, q);
+    if (sc > 0) scored.push([sc, item]);
+  }
+  scored.sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name));
+  state.posMenu = scored.map((p) => p[1]);
+  state.kbIndex = 0;
+  renderPosMenuGrid();
+}
+
+// ---------------------------------------------------------------------------
 // Init & Navigation
 // ---------------------------------------------------------------------------
 async function initApp() {
@@ -51,9 +93,6 @@ async function initApp() {
   setupManagementEvents();
 
   await Promise.all([loadSettings(), loadStaff(), loadTables(), loadOffers(), loadMenu()]);
-  await loadDailyReport();
-  await loadMonthlyReport();
-  await loadPurchases();
 }
 
 function setupNavigation() {
@@ -66,13 +105,9 @@ function setupNavigation() {
       $(`tab-${tab}`).classList.add("active");
 
       if (tab === "reports") {
-        await loadDailyReport();
-        await loadMonthlyReport();
-      } else if (tab === "inventory") {
-        await loadPurchases();
+        await Promise.all([loadDailyReport(), loadMonthlyReport()]);
       } else if (tab === "staff") {
-        await loadStaff();
-        await loadTables();
+        await Promise.all([loadStaff(), loadTables()]);
       }
     });
   });
@@ -114,9 +149,8 @@ async function loadSettings() {
 async function loadMenu() {
   state.menu = await api("/api/menu");
   renderCategoryPills();
-  await runPosSearch();
+  runPosSearchLocal();
   renderMenuTable();
-  populateInventoryItemSelect();
 }
 
 async function loadStaff() {
@@ -135,21 +169,6 @@ async function loadOffers() {
   state.offers = await api("/api/offers");
   renderOffersTable();
   populateBillOfferSelect();
-}
-
-async function loadPurchases() {
-  const rows = await api("/api/inventory/purchases");
-  $("purchasesTableBody").innerHTML = rows
-    .map(
-      (r) => `<tr>
-        <td>${r.created_at.slice(0, 10)}</td>
-        <td>${r.item_name}</td>
-        <td>+${r.qty_added}</td>
-        <td>${money(r.cost_paid)}</td>
-        <td>${r.supplier || "-"}</td>
-      </tr>`
-    )
-    .join("");
 }
 
 // ---------------------------------------------------------------------------
@@ -192,24 +211,12 @@ function renderCategoryPills() {
     .join("");
 
   document.querySelectorAll("#categoryPills .pill").forEach((btn) => {
-    btn.addEventListener("click", async () => {
+    btn.addEventListener("click", () => {
       state.selectedCategory = btn.dataset.cat;
       renderCategoryPills();
-      await runPosSearch();
+      runPosSearchLocal();
     });
   });
-}
-
-async function runPosSearch() {
-  const q = $("posSearchInput").value.trim();
-  const params = new URLSearchParams({
-    q,
-    category: state.selectedCategory,
-    item_type: state.selectedType,
-  });
-  state.posMenu = await api(`/api/menu?${params.toString()}`);
-  state.kbIndex = 0;
-  renderPosMenuGrid();
 }
 
 function renderPosMenuGrid() {
@@ -220,29 +227,53 @@ function renderPosMenuGrid() {
   }
   grid.innerHTML = state.posMenu
     .map((m, idx) => {
-      const low = m.stock_qty <= m.low_stock_threshold ? "low" : "";
       const activeKb = idx === state.kbIndex ? "kb-active" : "";
-      return `<div class="menu-card ${activeKb}" data-mid="${m.id}">
-        <div class="mc-top">
-          <span class="mc-name">${m.name}</span>
-          ${m.short_code ? `<span class="mc-code">${m.short_code}</span>` : ""}
+      if (m.item_type === "LIQUOR") {
+        const p30 = money(m.selling_price);
+        const p60 = money(m.price_60ml || m.selling_price * 2);
+        return `<div class="menu-card ${activeKb}">
+          <div>
+            <div class="mc-top">
+              <span class="mc-name">${m.name}</span>
+              ${m.short_code ? `<span class="mc-code">${m.short_code}</span>` : ""}
+            </div>
+            <div class="mc-cat">${m.category}</div>
+          </div>
+          <div class="peg-btns">
+            <button class="peg-btn" data-mid="${m.id}" data-ml="30">30ml<span>${p30}</span></button>
+            <button class="peg-btn" data-mid="${m.id}" data-ml="60">60ml<span>${p60}</span></button>
+          </div>
+        </div>`;
+      }
+      return `<div class="menu-card food-clickable ${activeKb}" data-mid="${m.id}">
+        <div>
+          <div class="mc-top">
+            <span class="mc-name">${m.name}</span>
+            ${m.short_code ? `<span class="mc-code">${m.short_code}</span>` : ""}
+          </div>
+          <div class="mc-cat">${m.category}</div>
         </div>
         <div class="mc-bottom">
           <span class="mc-price">${money(m.selling_price)}</span>
-          <span class="mc-stock ${low}">Stk: ${m.stock_qty} ${m.unit}</span>
+          <span style="font-size:11px;color:var(--muted)">Tap to add</span>
         </div>
       </div>`;
     })
     .join("");
 
-  document.querySelectorAll(".menu-card").forEach((card) => {
-    card.addEventListener("click", () => addItemToActiveBill(Number(card.dataset.mid)));
+  grid.querySelectorAll(".food-clickable").forEach((card) => {
+    card.addEventListener("click", () => addItemToActiveBill(Number(card.dataset.mid), null));
+  });
+  grid.querySelectorAll(".peg-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      addItemToActiveBill(Number(btn.dataset.mid), Number(btn.dataset.ml));
+    });
   });
 }
 
-async function addItemToActiveBill(menuItemId) {
+async function addItemToActiveBill(menuItemId, sizeMl) {
   if (!state.activeBill) {
-    // Auto-create Walk-In bill if none selected so staff is never blocked!
     state.activeBill = await api("/api/bills", {
       method: "POST",
       body: JSON.stringify({ table_name: "Walk-in" }),
@@ -250,10 +281,10 @@ async function addItemToActiveBill(menuItemId) {
   }
   state.activeBill = await api(`/api/bills/${state.activeBill.id}/items`, {
     method: "POST",
-    body: JSON.stringify({ menu_item_id: menuItemId, qty: 1 }),
+    body: JSON.stringify({ menu_item_id: menuItemId, qty: 1, size_ml: sizeMl }),
   });
   renderActiveBill();
-  await Promise.all([loadTables(), loadMenu()]);
+  await loadTables();
 }
 
 function populateBillStaffSelect() {
@@ -296,8 +327,11 @@ function renderActiveBill() {
   $("billStaffSelect").value = b.staff_id || "";
   $("billAdjustments").style.display = "flex";
   $("billOfferSelect").value = b.offer_id || "";
+  $("billDiscountLabel").value = b.discount_label || "";
   $("billDiscountType").value = b.discount_type || "PERCENT";
   $("billDiscountValue").value = b.discount_value || 0;
+  $("billExtraLabel").value = b.extra_charge_label || "";
+  $("billExtraAmount").value = b.extra_charge_amount || 0;
 
   if (!b.items || !b.items.length) {
     $("billItemsList").innerHTML = `<div class="empty-state">Search or tap items on the left to add to this bill.</div>`;
@@ -307,7 +341,10 @@ function renderActiveBill() {
         (it) => `<div class="bill-item-row">
           <div>
             <div class="bi-name">${it.item_name}</div>
-            <div class="bi-sub">${money(it.unit_price)} &bull; Tax ${it.tax_rate}%</div>
+            <div class="bi-sub">
+              ₹<input type="number" class="bi-price-edit" value="${it.unit_price}" data-lid="${it.id}" title="Customise item price" />
+              &bull; Tax ${it.tax_rate}%
+            </div>
           </div>
           <div class="qty-ctrl">
             <button class="qty-btn" data-act="dec" data-lid="${it.id}" data-qty="${it.qty}">-</button>
@@ -329,7 +366,19 @@ function renderActiveBill() {
           body: JSON.stringify({ qty: nextQty }),
         });
         renderActiveBill();
-        await Promise.all([loadTables(), loadMenu()]);
+        await loadTables();
+      });
+    });
+
+    document.querySelectorAll(".bi-price-edit").forEach((inp) => {
+      inp.addEventListener("change", async () => {
+        const lid = Number(inp.dataset.lid);
+        state.activeBill = await api(`/api/bills/${b.id}/items/${lid}`, {
+          method: "PUT",
+          body: JSON.stringify({ unit_price: Number(inp.value || 0) }),
+        });
+        renderActiveBill();
+        await loadTables();
       });
     });
   }
@@ -339,11 +388,15 @@ function renderActiveBill() {
   $("rowOfferDisc").style.display = b.offer_discount > 0 ? "flex" : "none";
   $("totOfferDisc").textContent = `-${money(b.offer_discount)}`;
   $("rowManualDisc").style.display = b.discount_amount > 0 ? "flex" : "none";
+  $("lblManualDisc").textContent = b.discount_label || "Special Discount";
   $("totManualDisc").textContent = `-${money(b.discount_amount)}`;
   $("totFoodGst").textContent = money(b.food_tax_amount);
   $("totLiquorTax").textContent = money(b.liquor_tax_amount);
   $("rowServiceCharge").style.display = b.service_charge_amount > 0 ? "flex" : "none";
   $("totServiceCharge").textContent = money(b.service_charge_amount);
+  $("rowExtraCharge").style.display = b.extra_charge_amount > 0 ? "flex" : "none";
+  $("lblExtraCharge").textContent = b.extra_charge_label || "Extra Charge";
+  $("totExtraCharge").textContent = money(b.extra_charge_amount);
   $("totGrandTotal").textContent = money(b.grand_total);
 
   $("billActions").style.display = "block";
@@ -362,9 +415,8 @@ function setupPosEvents() {
     $("posSearchInput").focus();
   });
 
-  // Smart search with keyboard navigation (ArrowUp/ArrowDown/Enter)
   const searchInput = $("posSearchInput");
-  searchInput.addEventListener("input", () => runPosSearch());
+  searchInput.addEventListener("input", runPosSearchLocal);
   searchInput.addEventListener("keydown", (e) => {
     if (!state.posMenu.length) return;
     if (e.key === "ArrowDown") {
@@ -379,13 +431,12 @@ function setupPosEvents() {
       e.preventDefault();
       const chosen = state.posMenu[state.kbIndex];
       if (chosen) {
-        addItemToActiveBill(chosen.id);
+        addItemToActiveBill(chosen.id, chosen.item_type === "LIQUOR" ? 30 : null);
         searchInput.select();
       }
     }
   });
 
-  // Global Ctrl+K shortcut to jump straight to search
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
@@ -396,7 +447,7 @@ function setupPosEvents() {
 
   $("btnClearSearch").addEventListener("click", () => {
     searchInput.value = "";
-    runPosSearch();
+    runPosSearchLocal();
     searchInput.focus();
   });
 
@@ -405,7 +456,7 @@ function setupPosEvents() {
       document.querySelectorAll(".type-toggle .pill").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       state.selectedType = btn.dataset.type;
-      runPosSearch();
+      runPosSearchLocal();
     });
   });
 
@@ -434,12 +485,36 @@ function setupPosEvents() {
     state.activeBill = await api(`/api/bills/${state.activeBill.id}`, {
       method: "PUT",
       body: JSON.stringify({
+        discount_label: $("billDiscountLabel").value,
         discount_type: $("billDiscountType").value,
         discount_value: Number($("billDiscountValue").value || 0),
       }),
     });
     renderActiveBill();
-    toast("Discount updated! Click Print/Reprint if needed.");
+    toast("Special discount updated! Click Print/Reprint if needed.");
+  });
+
+  $("btnClearDiscount").addEventListener("click", async () => {
+    if (!state.activeBill) return;
+    state.activeBill = await api(`/api/bills/${state.activeBill.id}`, {
+      method: "PUT",
+      body: JSON.stringify({ discount_label: "", discount_value: 0 }),
+    });
+    renderActiveBill();
+    toast("Discount removed.");
+  });
+
+  $("btnApplyExtra").addEventListener("click", async () => {
+    if (!state.activeBill) return;
+    state.activeBill = await api(`/api/bills/${state.activeBill.id}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        extra_charge_label: $("billExtraLabel").value,
+        extra_charge_amount: Number($("billExtraAmount").value || 0),
+      }),
+    });
+    renderActiveBill();
+    toast("Extra charge updated.");
   });
 
   document.querySelectorAll(".pay-btn").forEach((pb) => {
@@ -479,12 +554,12 @@ function setupPosEvents() {
 
   $("btnCancelBill").addEventListener("click", async () => {
     if (!state.activeBill) return;
-    if (!confirm(`Void bill ${state.activeBill.bill_number} and restore stock?`)) return;
+    if (!confirm(`Void bill ${state.activeBill.bill_number}?`)) return;
     await api(`/api/bills/${state.activeBill.id}/cancel`, { method: "POST" });
-    toast("Bill voided & stock restored");
+    toast("Bill voided");
     state.activeBill = null;
     renderActiveBill();
-    await Promise.all([loadTables(), loadMenu()]);
+    await loadTables();
   });
 
   $("btnReopenRecent").addEventListener("click", openRecentBillsModal);
@@ -494,8 +569,8 @@ function setupPosEvents() {
 }
 
 async function openRecentBillsModal() {
-  const bills = await api("/api/bills?limit=20");
-  $("modalTitle").textContent = "Recent Bills (Select to Edit Discount & Reprint)";
+  const bills = await api("/api/bills?limit=25");
+  $("modalTitle").textContent = "Recent Bills (Load to Edit Discount & Reprint)";
   $("modalBody").innerHTML = `<div class="table-wrap"><table class="data-table compact">
     <thead><tr><th>Bill #</th><th>Table</th><th>Total</th><th>Status</th><th></th></tr></thead>
     <tbody>
@@ -527,7 +602,7 @@ async function openRecentBillsModal() {
 }
 
 // ---------------------------------------------------------------------------
-// Management Tabs (Menu, Inventory, Staff, Tables, Offers, Settings, Reports)
+// Management Tabs (Menu, Staff Add/Dismiss, Tables, Offers, Settings, Reports)
 // ---------------------------------------------------------------------------
 function renderMenuTable() {
   const q = ($("menuFilterInput").value || "").toLowerCase();
@@ -536,17 +611,20 @@ function renderMenuTable() {
   );
   $("menuTableBody").innerHTML = rows
     .map((m) => {
-      const margin = m.selling_price - m.cost_price;
+      const isLiq = m.item_type === "LIQUOR";
       return `<tr>
         <td><span class="mc-code">${m.short_code || "-"}</span></td>
         <td><strong>${m.name}</strong></td>
-        <td>${m.item_type}</td>
+        <td>${isLiq ? "DRINK" : "FOOD"}</td>
         <td>${m.category}</td>
         <td><input class="inline-num" type="number" step="1" value="${m.cost_price}" data-field="cost_price" data-id="${m.id}" /></td>
         <td><input class="inline-num" type="number" step="1" value="${m.selling_price}" data-field="selling_price" data-id="${m.id}" /></td>
-        <td style="color:var(--green)">${money(margin)}</td>
-        <td><input class="inline-num" type="number" step="1" value="${m.stock_qty}" data-field="stock_qty" data-id="${m.id}" /></td>
-        <td><button class="btn btn-xs btn-outline btn-save-menu" data-id="${m.id}">Save</button></td>
+        <td>${isLiq ? `<input class="inline-num" type="number" step="1" value="${m.cost_60ml || 0}" data-field="cost_60ml" data-id="${m.id}" />` : "-"}</td>
+        <td>${isLiq ? `<input class="inline-num" type="number" step="1" value="${m.price_60ml || 0}" data-field="price_60ml" data-id="${m.id}" />` : "-"}</td>
+        <td>
+          <button class="btn btn-xs btn-outline btn-save-menu" data-id="${m.id}" data-type="${m.item_type}">Save</button>
+          <button class="btn btn-xs btn-danger btn-del-menu" data-id="${m.id}">Remove</button>
+        </td>
       </tr>`;
     })
     .join("");
@@ -554,23 +632,27 @@ function renderMenuTable() {
   document.querySelectorAll(".btn-save-menu").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const id = Number(btn.dataset.id);
-      const cp = Number(document.querySelector(`input[data-id="${id}"][data-field="cost_price"]`).value);
-      const sp = Number(document.querySelector(`input[data-id="${id}"][data-field="selling_price"]`).value);
-      const stk = Number(document.querySelector(`input[data-id="${id}"][data-field="stock_qty"]`).value);
-      await api(`/api/menu/${id}`, {
-        method: "PUT",
-        body: JSON.stringify({ cost_price: cp, selling_price: sp, stock_qty: stk }),
-      });
-      toast("Price & stock updated!");
+      const payload = {
+        cost_price: Number(document.querySelector(`input[data-id="${id}"][data-field="cost_price"]`).value),
+        selling_price: Number(document.querySelector(`input[data-id="${id}"][data-field="selling_price"]`).value),
+      };
+      if (btn.dataset.type === "LIQUOR") {
+        payload.cost_60ml = Number(document.querySelector(`input[data-id="${id}"][data-field="cost_60ml"]`).value);
+        payload.price_60ml = Number(document.querySelector(`input[data-id="${id}"][data-field="price_60ml"]`).value);
+      }
+      await api(`/api/menu/${id}`, { method: "PUT", body: JSON.stringify(payload) });
+      toast("Price updated!");
       await loadMenu();
     });
   });
-}
 
-function populateInventoryItemSelect() {
-  $("invItemSelect").innerHTML =
-    `<option value="">-- General / Other Purchase --</option>` +
-    state.menu.map((m) => `<option value="${m.id}">${m.name} (Cur: ${m.stock_qty} ${m.unit})</option>`).join("");
+  document.querySelectorAll(".btn-del-menu").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await api(`/api/menu/${btn.dataset.id}`, { method: "DELETE" });
+      toast("Item removed from menu");
+      await loadMenu();
+    });
+  });
 }
 
 function renderStaffTable() {
@@ -581,9 +663,19 @@ function renderStaffTable() {
         <td>${s.role}</td>
         <td>${s.phone || "-"}</td>
         <td>${s.assigned_tables || "None"}</td>
+        <td><button class="btn btn-xs btn-danger btn-dismiss-staff" data-sid="${s.id}" data-name="${s.name}">Dismiss</button></td>
       </tr>`
     )
     .join("");
+
+  document.querySelectorAll(".btn-dismiss-staff").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (!confirm(`Dismiss staff member ${btn.dataset.name}?`)) return;
+      await api(`/api/staff/${btn.dataset.sid}`, { method: "DELETE" });
+      toast(`${btn.dataset.name} dismissed`);
+      await Promise.all([loadStaff(), loadTables()]);
+    });
+  });
 }
 
 function renderTablesManage() {
@@ -678,7 +770,6 @@ async function loadMonthlyReport() {
     <div class="kpi-card"><div class="kpi-label">Total Collected</div><div class="kpi-val">${money(s.total_collected)}</div></div>
     <div class="kpi-card"><div class="kpi-label">Sales (Ex-Tax)</div><div class="kpi-val">${money(s.net_sales_ex_tax)}</div></div>
     <div class="kpi-card"><div class="kpi-label">COGS (Cost Sold)</div><div class="kpi-val">${money(s.total_cogs)}</div></div>
-    <div class="kpi-card"><div class="kpi-label">Stock Purchased</div><div class="kpi-val">${money(s.inventory_cost_paid)}</div></div>
     <div class="kpi-card"><div class="kpi-label">Op. Expenses</div><div class="kpi-val">${money(s.operating_expenses)}</div></div>
   `;
   const pnl = s.net_profit_loss;
@@ -690,31 +781,6 @@ async function loadMonthlyReport() {
 
 function setupManagementEvents() {
   $("menuFilterInput").addEventListener("input", renderMenuTable);
-
-  $("invItemSelect").addEventListener("change", () => {
-    const id = Number($("invItemSelect").value);
-    const found = state.menu.find((m) => m.id === id);
-    if (found) $("invItemName").value = found.name;
-  });
-
-  $("stockPurchaseForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const mid = $("invItemSelect").value ? Number($("invItemSelect").value) : null;
-    await api("/api/inventory/purchase", {
-      method: "POST",
-      body: JSON.stringify({
-        menu_item_id: mid,
-        item_name: $("invItemName").value,
-        qty_added: Number($("invQtyAdded").value),
-        cost_paid: Number($("invCostPaid").value),
-        supplier: $("invSupplier").value,
-        note: $("invNote").value,
-      }),
-    });
-    toast("Stock added & purchase cost logged!");
-    e.target.reset();
-    await Promise.all([loadMenu(), loadPurchases(), loadMonthlyReport()]);
-  });
 
   $("settingsForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -759,21 +825,20 @@ function setupManagementEvents() {
 
   // Add Menu Item Modal
   $("btnOpenAddMenu").addEventListener("click", () => {
-    $("modalTitle").textContent = "Add Food / Liquor Item";
+    $("modalTitle").textContent = "Add Food / Drink Item";
     $("modalBody").innerHTML = `<form id="addMenuForm" class="form-stack">
-      <label>Item Name <input name="name" required placeholder="e.g. Cheese Corn Nuggets" /></label>
+      <label>Item Name <input name="name" required placeholder="e.g. Paneer Tikka / Chivas Regal" /></label>
       <div class="form-row-2">
-        <label>Short Code (Fast Search) <input name="short_code" placeholder="CCN" /></label>
-        <label>Type <select name="item_type"><option value="FOOD">FOOD</option><option value="LIQUOR">LIQUOR</option></select></label>
+        <label>Short Code (Fast Search) <input name="short_code" placeholder="PT / CR" /></label>
+        <label>Type <select name="item_type" id="newItemType"><option value="FOOD">FOOD</option><option value="LIQUOR">DRINK (30ml/60ml)</option></select></label>
       </div>
       <div class="form-row-2">
         <label>Category <input name="category" required placeholder="Starters / Whisky / Beer" /></label>
-        <label>Unit <input name="unit" value="plate" /></label>
+        <label>Cost Price (30ml/Unit ₹) <input name="cost_price" type="number" step="0.5" required value="60" /></label>
       </div>
-      <div class="form-row-3">
-        <label>Cost Price (₹) <input name="cost_price" type="number" step="0.5" required value="60" /></label>
-        <label>Selling Price (₹) <input name="selling_price" type="number" step="0.5" required value="180" /></label>
-        <label>Initial Stock <input name="stock_qty" type="number" step="1" value="20" /></label>
+      <div class="form-row-2">
+        <label>Selling Price (30ml/Unit ₹) <input name="selling_price" type="number" step="0.5" required value="180" /></label>
+        <label>Selling Price 60ml (Drinks ₹) <input name="price_60ml" type="number" step="0.5" value="0" /></label>
       </div>
       <button type="submit" class="btn btn-primary">Save Item</button>
     </form>`;
@@ -781,6 +846,7 @@ function setupManagementEvents() {
     $("addMenuForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
+      const cp = Number(fd.get("cost_price"));
       await api("/api/menu", {
         method: "POST",
         body: JSON.stringify({
@@ -788,10 +854,10 @@ function setupManagementEvents() {
           short_code: fd.get("short_code"),
           item_type: fd.get("item_type"),
           category: fd.get("category"),
-          unit: fd.get("unit"),
-          cost_price: Number(fd.get("cost_price")),
+          cost_price: cp,
           selling_price: Number(fd.get("selling_price")),
-          stock_qty: Number(fd.get("stock_qty")),
+          cost_60ml: fd.get("item_type") === "LIQUOR" ? cp * 2 : 0,
+          price_60ml: Number(fd.get("price_60ml") || 0),
         }),
       });
       $("modalBackdrop").style.display = "none";
@@ -827,7 +893,7 @@ function setupManagementEvents() {
   $("btnAddTableModal").addEventListener("click", () => {
     $("modalTitle").textContent = "Add Table";
     $("modalBody").innerHTML = `<form id="addTableForm" class="form-stack">
-      <label>Table Name <input name="name" required placeholder="e.g. T7 or Roof-1" /></label>
+      <label>Table Name <input name="name" required placeholder="e.g. T5 or Roof-1" /></label>
       <div class="form-row-2">
         <label>Zone <input name="zone" value="Main Hall" /></label>
         <label>Seats <input name="capacity" type="number" value="4" /></label>

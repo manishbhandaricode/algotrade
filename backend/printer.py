@@ -13,11 +13,7 @@ def format_thermal_receipt(bill: Dict[str, Any], settings: Dict[str, str]) -> st
     paper = settings.get("paper_width", "80mm")
     width = 32 if paper == "58mm" else 42
     currency = settings.get("currency", "Rs.")
-    if currency == "₹":
-        # Thermal raw text printers often lack UTF-8 Rupee glyph; use Rs. for raw spooler
-        currency_txt = "Rs."
-    else:
-        currency_txt = currency
+    currency_txt = "Rs." if currency == "₹" else currency
 
     def center(text: str) -> str:
         return text[:width].center(width)
@@ -65,7 +61,8 @@ def format_thermal_receipt(bill: Dict[str, Any], settings: Dict[str, str]) -> st
         lines.append(lr(f"Offer ({bill.get('offer_name', 'Promo')[:16]}):", f"-{bill['offer_discount']:.2f}"))
 
     if float(bill.get("discount_amount", 0)) > 0:
-        lines.append(lr("Discount:", f"-{bill['discount_amount']:.2f}"))
+        disc_lbl = (bill.get("discount_label") or "Special Discount").strip()[:18]
+        lines.append(lr(f"{disc_lbl}:", f"-{bill['discount_amount']:.2f}"))
 
     if float(bill.get("food_tax_amount", 0)) > 0:
         half_gst = bill["food_tax_amount"] / 2.0
@@ -77,6 +74,10 @@ def format_thermal_receipt(bill: Dict[str, Any], settings: Dict[str, str]) -> st
 
     if float(bill.get("service_charge_amount", 0)) > 0:
         lines.append(lr("Service Charge:", f"{bill['service_charge_amount']:.2f}"))
+
+    if float(bill.get("extra_charge_amount", 0)) > 0:
+        ex_lbl = (bill.get("extra_charge_label") or "Extra Charge").strip()[:18]
+        lines.append(lr(f"{ex_lbl}:", f"{bill['extra_charge_amount']:.2f}"))
 
     lines.append(dsep)
     lines.append(lr("GRAND TOTAL:", f"{currency_txt} {bill['grand_total']:.2f}"))

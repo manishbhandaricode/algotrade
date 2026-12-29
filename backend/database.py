@@ -1,10 +1,9 @@
-"""SQLite database setup, schema, and initial seed data for the offline Bar & Restaurant POS."""
+"""SQLite database setup, schema, and 5+5 demo seed data for the offline Bar & Restaurant POS."""
 
 from __future__ import annotations
 
 import os
 import sqlite3
-from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
@@ -22,6 +21,8 @@ def get_connection(db_path: Optional[Path] = None) -> sqlite3.Connection:
     conn = sqlite3.connect(str(path), check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
+    conn.execute("PRAGMA journal_mode = WAL;")
+    conn.execute("PRAGMA synchronous = NORMAL;")
     return conn
 
 
@@ -59,6 +60,8 @@ CREATE TABLE IF NOT EXISTS menu_items (
     volume_ml REAL NOT NULL DEFAULT 0,
     cost_price REAL NOT NULL DEFAULT 0,
     selling_price REAL NOT NULL,
+    cost_60ml REAL NOT NULL DEFAULT 0,
+    price_60ml REAL NOT NULL DEFAULT 0,
     tax_rate REAL,
     stock_qty REAL NOT NULL DEFAULT 0,
     low_stock_threshold REAL NOT NULL DEFAULT 5,
@@ -108,9 +111,12 @@ CREATE TABLE IF NOT EXISTS bills (
     offer_id INTEGER REFERENCES offers(id) ON DELETE SET NULL,
     offer_name TEXT DEFAULT '',
     offer_discount REAL NOT NULL DEFAULT 0,
+    discount_label TEXT DEFAULT '',
     discount_type TEXT NOT NULL DEFAULT 'PERCENT' CHECK(discount_type IN ('PERCENT', 'FLAT')),
     discount_value REAL NOT NULL DEFAULT 0,
     discount_amount REAL NOT NULL DEFAULT 0,
+    extra_charge_label TEXT DEFAULT '',
+    extra_charge_amount REAL NOT NULL DEFAULT 0,
     food_tax_amount REAL NOT NULL DEFAULT 0,
     liquor_tax_amount REAL NOT NULL DEFAULT 0,
     service_charge_amount REAL NOT NULL DEFAULT 0,
@@ -129,6 +135,7 @@ CREATE TABLE IF NOT EXISTS bill_items (
     bill_id INTEGER NOT NULL REFERENCES bills(id) ON DELETE CASCADE,
     menu_item_id INTEGER NOT NULL REFERENCES menu_items(id),
     item_name TEXT NOT NULL,
+    size_label TEXT DEFAULT '',
     item_type TEXT NOT NULL,
     category TEXT NOT NULL,
     qty REAL NOT NULL,
@@ -158,10 +165,27 @@ DEFAULT_SETTINGS = {
 }
 
 
+def _ensure_migrations(conn: sqlite3.Connection) -> None:
+    """Safely add new columns if upgrading an existing local DB."""
+    migrations = [
+        ("menu_items", "cost_60ml", "REAL NOT NULL DEFAULT 0"),
+        ("menu_items", "price_60ml", "REAL NOT NULL DEFAULT 0"),
+        ("bills", "discount_label", "TEXT DEFAULT ''"),
+        ("bills", "extra_charge_label", "TEXT DEFAULT ''"),
+        ("bills", "extra_charge_amount", "REAL NOT NULL DEFAULT 0"),
+        ("bill_items", "size_label", "TEXT DEFAULT ''"),
+    ]
+    for table, col, col_def in migrations:
+        cols = [r["name"] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()]
+        if col not in cols:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {col_def}")
+
+
 def init_db(db_path: Optional[Path] = None, seed: bool = True) -> None:
     conn = get_connection(db_path)
     try:
         conn.executescript(SCHEMA_SQL)
+        _ensure_migrations(conn)
         for key, value in DEFAULT_SETTINGS.items():
             conn.execute(
                 "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
@@ -195,65 +219,47 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
         ("T1", "Main Hall", 4, 1),
         ("T2", "Main Hall", 4, 1),
         ("T3", "Main Hall", 6, 3),
-        ("T4", "Main Hall", 4, 3),
-        ("T5", "AC Lounge", 6, 1),
-        ("T6", "AC Lounge", 8, 3),
+        ("T4", "AC Lounge", 6, 3),
         ("B1", "Bar Counter", 2, 2),
         ("B2", "Bar Counter", 2, 2),
-        ("B3", "Bar Counter", 2, 2),
-        ("VIP-1", "VIP Cabin", 10, 4),
     ]
     conn.executemany(
         "INSERT INTO tables (name, zone, capacity, assigned_staff_id) VALUES (?, ?, ?, ?)",
         tables_rows,
     )
 
-    # Menu items: includes many "Cheese ..." items to demonstrate smart instant search!
+    # Clean 5 Food + 5 Drinks Demo Menu
+    # Drinks support 30ml (selling_price / cost_price) and 60ml (price_60ml / cost_60ml)
     menu_rows = [
-        # Food - Starters (note multiple Cheese items with distinct short_codes & popularity)
-        ("Cheese Balls", "CB", "crispy cheese balls,cheesy balls,starter", "Starters", "FOOD", "plate", 0, 75, 220, None, 45, 8, 120),
-        ("Chilli Cheese Toast", "CCT", "cheese toast,garlic cheese", "Starters", "FOOD", "plate", 0, 55, 180, None, 40, 8, 85),
-        ("Cheese Garlic Bread", "CGB", "garlic bread,cheese bread", "Starters", "FOOD", "plate", 0, 60, 190, None, 35, 8, 70),
-        ("CheeseLoaded Nachos", "CN", "nachos,cheese nachos", "Starters", "FOOD", "plate", 0, 80, 240, None, 30, 5, 55),
-        ("Cheese Paneer Tikka", "CPT", "paneer tikka,cheesy paneer", "Tandoor", "FOOD", "plate", 0, 110, 290, None, 28, 5, 42),
-        ("Crispy Corn", "CC", "corn,masala corn", "Starters", "FOOD", "plate", 0, 60, 190, None, 40, 8, 95),
-        ("Peanut Masala", "PM", "chakna,bar snack", "Starters", "FOOD", "plate", 0, 35, 130, None, 60, 10, 140),
-        ("Chicken Lollipop", "CL", "chicken,drums of heaven", "Starters", "FOOD", "plate", 0, 120, 310, None, 32, 6, 110),
-        ("Tandoori Chicken Half", "TCH", "tandoori,chicken", "Tandoor", "FOOD", "plate", 0, 160, 380, None, 20, 4, 65),
-        ("Butter Chicken", "BC", "chicken curry,mains", "Mains", "FOOD", "plate", 0, 175, 420, None, 25, 5, 88),
-        ("Dal Makhani", "DM", "dal,black dal,mains", "Mains", "FOOD", "plate", 0, 90, 280, None, 30, 5, 76),
-        ("Butter Naan", "BN", "roti,naan,bread", "Mains", "FOOD", "piece", 0, 15, 60, None, 100, 20, 180),
-        ("Veg Hakka Noodles", "VHN", "noodles,chinese", "Chinese", "FOOD", "plate", 0, 75, 230, None, 35, 5, 64),
-        # Liquor
-        ("Kingfisher Ultra Pint", "KFU", "beer,kf ultra,pint", "Beer", "LIQUOR", "bottle", 330, 95, 220, None, 72, 12, 190),
-        ("Budweiser Magnum 650ml", "BUD", "beer,bud,strong", "Beer", "LIQUOR", "bottle", 650, 140, 320, None, 48, 10, 135),
-        ("Corona Extra Pint", "COR", "beer,corona,imported", "Beer", "LIQUOR", "bottle", 330, 160, 360, None, 36, 8, 82),
-        ("Jameson Irish Whiskey 30ml", "JAM30", "whisky,whiskey,jameson,peg", "Whisky", "LIQUOR", "peg", 30, 110, 280, None, 120, 15, 115),
-        ("Jameson Irish Whiskey 60ml", "JAM60", "whisky,whiskey,jameson,large", "Whisky", "LIQUOR", "peg", 60, 220, 520, None, 60, 10, 92),
-        ("Black Label 30ml", "BL30", "jw,johnnie walker,scotch,whisky", "Whisky", "LIQUOR", "peg", 30, 165, 390, None, 90, 12, 78),
-        ("Black Label 60ml", "BL60", "jw,johnnie walker,scotch,large", "Whisky", "LIQUOR", "peg", 60, 330, 740, None, 45, 8, 54),
-        ("Absolut Vodka 30ml", "ABS30", "vodka,absolut,peg", "Vodka", "LIQUOR", "peg", 30, 95, 250, None, 80, 12, 68),
-        ("Old Monk Rum 60ml", "OM60", "rum,old monk,dark rum", "Rum", "LIQUOR", "peg", 60, 65, 180, None, 110, 15, 150),
-        ("Long Island Iced Tea", "LIIT", "cocktail,liit", "Cocktails", "LIQUOR", "glass", 250, 145, 480, None, 50, 8, 96),
-        ("Mojito Classic", "MOJ", "cocktail,mint,rum", "Cocktails", "LIQUOR", "glass", 250, 90, 340, None, 50, 8, 74),
-        ("Fresh Lime Soda", "FLS", "soda,mixer,soft drink", "Beverages", "FOOD", "glass", 0, 20, 90, None, 80, 15, 130),
+        # 5 Food Items
+        ("Cheese Balls", "CB", "crispy cheese balls,cheesy balls,starter", "Starters", "FOOD", "plate", 0, 75, 220, 0, 0, None, 0, 0, 120),
+        ("Chilli Cheese Toast", "CCT", "cheese toast,garlic cheese", "Starters", "FOOD", "plate", 0, 55, 180, 0, 0, None, 0, 0, 85),
+        ("Crispy Corn", "CC", "corn,masala corn,starter", "Starters", "FOOD", "plate", 0, 60, 190, 0, 0, None, 0, 0, 95),
+        ("Chicken Lollipop", "CL", "chicken,drums of heaven", "Starters", "FOOD", "plate", 0, 120, 310, 0, 0, None, 0, 0, 110),
+        ("Butter Chicken", "BC", "chicken curry,mains", "Mains", "FOOD", "plate", 0, 175, 420, 0, 0, None, 0, 0, 88),
+        # 5 Drink Items (with 30ml and 60ml prices)
+        ("Jameson Irish Whiskey", "JAM", "whisky,whiskey,jameson,peg", "Whisky", "LIQUOR", "peg", 30, 110, 280, 220, 520, None, 0, 0, 115),
+        ("Black Label Scotch", "BL", "jw,johnnie walker,scotch,whisky", "Whisky", "LIQUOR", "peg", 30, 165, 390, 330, 740, None, 0, 0, 78),
+        ("Old Monk Rum", "OM", "rum,old monk,dark rum", "Rum", "LIQUOR", "peg", 30, 35, 100, 65, 180, None, 0, 0, 150),
+        ("Absolut Vodka", "ABS", "vodka,absolut,peg", "Vodka", "LIQUOR", "peg", 30, 95, 250, 190, 470, None, 0, 0, 68),
+        ("Kingfisher Ultra", "KFU", "beer,kf ultra,pint", "Beer", "LIQUOR", "peg", 30, 95, 220, 180, 390, None, 0, 0, 190),
     ]
     conn.executemany(
         """
         INSERT INTO menu_items (
             name, short_code, aliases, category, item_type, unit, volume_ml,
-            cost_price, selling_price, tax_rate, stock_qty, low_stock_threshold, order_count
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            cost_price, selling_price, cost_60ml, price_60ml, tax_rate,
+            stock_qty, low_stock_threshold, order_count
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         menu_rows,
     )
 
     # Weekly Offers
     offers_rows = [
-        ("Happy Hour (20% Off Liquor)", "ALL", "LIQUOR", "PERCENT", 20.0, 0),
+        ("Happy Hour (20% Off Drinks)", "ALL", "LIQUOR", "PERCENT", 20.0, 1),
         ("Wednesday Beer Bash (15% Off Beer)", "Wed", "Beer", "PERCENT", 15.0, 1),
-        ("Weekend Cocktail Night (15% Off)", "Sat", "Cocktails", "PERCENT", 15.0, 1),
-        ("VIP Flat ₹200 Off", "ALL", "ALL", "FLAT", 200.0, 0),
+        ("Regular Guest Special (₹150 Off)", "ALL", "ALL", "FLAT", 150.0, 1),
     ]
     conn.executemany(
         """
@@ -261,14 +267,4 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
         VALUES (?, ?, ?, ?, ?, ?)
         """,
         offers_rows,
-    )
-
-    # Initial stock purchase entry so Monthly P&L has realistic starting context
-    now_iso = datetime.now().isoformat(timespec="seconds")
-    conn.execute(
-        """
-        INSERT INTO stock_purchases (menu_item_id, item_name, qty_added, cost_paid, supplier, note, created_at)
-        VALUES (NULL, 'Opening Bar & Kitchen Stock', 1, 18500.0, 'Metro Wholesale', 'Initial inventory load', ?)
-        """,
-        (now_iso,),
     )
