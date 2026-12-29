@@ -279,6 +279,8 @@ function renderTablesStrip() {
 }
 
 async function openTableBill(tableId) {
+  // Flush any pending item additions/edits on the current table before switching!
+  await billSyncQueue;
   state.activeBill = await api("/api/bills", {
     method: "POST",
     body: JSON.stringify({ table_id: tableId }),
@@ -595,10 +597,13 @@ function setupPosEvents() {
   });
 
   $("btnWalkIn").addEventListener("click", async () => {
+    await billSyncQueue;
     state.activeBill = await api("/api/bills", {
       method: "POST",
       body: JSON.stringify({ table_name: "Walk-in" }),
     });
+    await loadTables();
+    renderStaffStatusBar();
     renderActiveBill();
     $("posSearchInput").focus();
   });

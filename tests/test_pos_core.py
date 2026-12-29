@@ -140,3 +140,28 @@ def test_delete_tables_delete_offer_and_auto_gst_recalc(client: TestClient):
     assert client.get("/api/tables").json() == []
     custom = client.post("/api/tables", json={"name": "VIP-Booth", "zone": "Rooftop", "capacity": 8}).json()
     assert custom["name"] == "VIP-Booth"
+
+
+def test_same_staff_multiple_tables_preserved_and_daily_staff_sales(client: TestClient):
+    cb = client.get("/api/menu", params={"q": "cb"}).json()[0]
+    cc = client.get("/api/menu", params={"q": "cc"}).json()[0]
+
+    # T1 and T2 are both handled by Rahul Sharma (staff_id=1)
+    b1 = client.post("/api/bills", json={"table_id": 1}).json()
+    client.post(f"/api/bills/{b1['id']}/items", json={"menu_item_id": cb["id"], "qty": 1})
+
+    # Switch to T2 and add item
+    b2 = client.post("/api/bills", json={"table_id": 2}).json()
+    client.post(f"/api/bills/{b2['id']}/items", json={"menu_item_id": cc["id"], "qty": 1})
+
+    # Switch back to T1 -> T1's open bill & items must still be intact!
+    b1_again = client.post("/api/bills", json={"table_id": 1}).json()
+    assert b1_again["id"] == b1["id"]
+    assert len(b1_again["items"]) == 1
+    assert b1_again["items"][0]["item_name"] == "Cheese Balls"
+
+    # Daily staff-wise sales report for Rahul Sharma
+    daily = client.get("/api/reports/daily").json()
+    rahul = next(s for s in daily["staff_performance"] if s["staff_name"] == "Rahul Sharma")
+    assert rahul["bills_handled"] == 2
+    assert rahul["total_sales"] == b1_again["grand_total"] + (cc["selling_price"] * 1.05)

@@ -954,12 +954,15 @@ def daily_report(date: Optional[str] = Query(default=None)):
 
         staff_rows = conn.execute(
             """
-            SELECT COALESCE(NULLIF(staff_name, ''), 'Unassigned') AS staff_name,
+            SELECT COALESCE(NULLIF(b.staff_name, ''), s.name, 'Unassigned') AS staff_name,
                    COUNT(*) AS bills_handled,
-                   COALESCE(SUM(grand_total), 0) AS total_sales
-            FROM bills
-            WHERE status != 'CANCELLED' AND substr(created_at, 1, 10) = ?
-            GROUP BY staff_name
+                   COALESCE(SUM(b.grand_total), 0) AS total_sales,
+                   COALESCE(SUM(CASE WHEN b.status = 'PAID' THEN b.grand_total ELSE 0 END), 0) AS paid_sales,
+                   COALESCE(SUM(CASE WHEN b.status IN ('OPEN', 'PRINTED') THEN b.grand_total ELSE 0 END), 0) AS open_sales
+            FROM bills b
+            LEFT JOIN staff s ON s.id = b.staff_id
+            WHERE b.status != 'CANCELLED' AND substr(b.created_at, 1, 10) = ?
+            GROUP BY COALESCE(b.staff_id, 0), COALESCE(NULLIF(b.staff_name, ''), s.name, 'Unassigned')
             ORDER BY total_sales DESC
             """,
             (target_date,),
