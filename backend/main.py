@@ -39,6 +39,13 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="CopperBar Offline POS", version="1.1.0", lifespan=lifespan)
 
+
+@app.middleware("http")
+async def ensure_db_initialized(request, call_next):
+    if request.url.path.startswith("/api/") and not get_db_path().exists():
+        init_db()
+    return await call_next(request)
+
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 

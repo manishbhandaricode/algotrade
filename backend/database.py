@@ -12,7 +12,11 @@ DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "data" / "bar_pos.db"
 
 def get_db_path() -> Path:
     env_path = os.environ.get("BAR_POS_DB_PATH")
-    return Path(env_path) if env_path else DEFAULT_DB_PATH
+    if env_path:
+        return Path(env_path)
+    if os.environ.get("VERCEL"):
+        return Path("/tmp/bar_pos.db")
+    return DEFAULT_DB_PATH
 
 
 def get_connection(db_path: Optional[Path] = None) -> sqlite3.Connection:

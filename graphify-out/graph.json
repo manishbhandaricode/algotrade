@@ -58,22 +58,22 @@
       "norm_label": "get_bill_detail()"
     },
     {
-      "label": "Billing calculation engine: GST/VAT split, weekly offers, manual discounts, and",
+      "label": "Billing calculation engine: GST/VAT split, weekly offers, custom discounts, extr",
       "file_type": "rationale",
       "source_file": "backend\\billing.py",
       "source_location": "L1",
       "id": "backend_billing_rationale_1",
       "community": 1,
-      "norm_label": "billing calculation engine: gst/vat split, weekly offers, manual discounts, and"
+      "norm_label": "billing calculation engine: gst/vat split, weekly offers, custom discounts, extr"
     },
     {
-      "label": "Recalculate all line items, offer discounts, manual discounts, GST/VAT, and COGS",
+      "label": "Recalculate all line items, offer discounts, custom discounts, extra charges, GS",
       "file_type": "rationale",
       "source_file": "backend\\billing.py",
       "source_location": "L39",
       "id": "backend_billing_rationale_39",
       "community": 1,
-      "norm_label": "recalculate all line items, offer discounts, manual discounts, gst/vat, and cogs"
+      "norm_label": "recalculate all line items, offer discounts, custom discounts, extra charges, gs"
     },
     {
       "label": "database.py",
@@ -81,53 +81,71 @@
       "source_file": "backend\\database.py",
       "source_location": "L1",
       "id": "backend_database_py",
-      "community": 3,
+      "community": 2,
       "norm_label": "database.py"
     },
     {
       "label": "get_db_path()",
       "file_type": "code",
       "source_file": "backend\\database.py",
-      "source_location": "L14",
+      "source_location": "L13",
       "id": "backend_database_get_db_path",
-      "community": 3,
+      "community": 2,
       "norm_label": "get_db_path()"
     },
     {
       "label": "get_connection()",
       "file_type": "code",
       "source_file": "backend\\database.py",
-      "source_location": "L19",
+      "source_location": "L18",
       "id": "backend_database_get_connection",
       "community": 0,
       "norm_label": "get_connection()"
     },
     {
+      "label": "_ensure_migrations()",
+      "file_type": "code",
+      "source_file": "backend\\database.py",
+      "source_location": "L168",
+      "id": "backend_database_ensure_migrations",
+      "community": 2,
+      "norm_label": "_ensure_migrations()"
+    },
+    {
       "label": "init_db()",
       "file_type": "code",
       "source_file": "backend\\database.py",
-      "source_location": "L161",
+      "source_location": "L184",
       "id": "backend_database_init_db",
-      "community": 3,
+      "community": 2,
       "norm_label": "init_db()"
     },
     {
       "label": "_seed_initial_data()",
       "file_type": "code",
       "source_file": "backend\\database.py",
-      "source_location": "L177",
+      "source_location": "L201",
       "id": "backend_database_seed_initial_data",
-      "community": 3,
+      "community": 2,
       "norm_label": "_seed_initial_data()"
     },
     {
-      "label": "SQLite database setup, schema, and initial seed data for the offline Bar & Resta",
+      "label": "SQLite database setup, schema, and 5+5 demo seed data for the offline Bar & Rest",
       "file_type": "rationale",
       "source_file": "backend\\database.py",
       "source_location": "L1",
       "id": "backend_database_rationale_1",
-      "community": 3,
-      "norm_label": "sqlite database setup, schema, and initial seed data for the offline bar & resta"
+      "community": 2,
+      "norm_label": "sqlite database setup, schema, and 5+5 demo seed data for the offline bar & rest"
+    },
+    {
+      "label": "Safely add new columns if upgrading an existing local DB.",
+      "file_type": "rationale",
+      "source_file": "backend\\database.py",
+      "source_location": "L169",
+      "id": "backend_database_rationale_169",
+      "community": 2,
+      "norm_label": "safely add new columns if upgrading an existing local db."
     },
     {
       "label": "main.py",
@@ -144,7 +162,7 @@
       "source_file": "backend\\main.py",
       "source_location": "L35",
       "id": "backend_main_lifespan",
-      "community": 3,
+      "community": 2,
       "norm_label": "lifespan()"
     },
     {
@@ -153,7 +171,7 @@
       "source_file": "backend\\main.py",
       "source_location": "L49",
       "id": "backend_main_menuitemcreate",
-      "community": 2,
+      "community": 3,
       "norm_label": "menuitemcreate"
     },
     {
@@ -162,7 +180,7 @@
       "source_file": "",
       "source_location": "",
       "id": "basemodel",
-      "community": 2,
+      "community": 3,
       "norm_label": "basemodel"
     },
     {
@@ -171,7 +189,7 @@
       "source_file": "backend\\main.py",
       "source_location": "L64",
       "id": "backend_main_menuitemupdate",
-      "community": 2,
+      "community": 3,
       "norm_label": "menuitemupdate"
     },
     {
@@ -180,7 +198,7 @@
       "source_file": "backend\\main.py",
       "source_location": "L80",
       "id": "backend_main_stockpurchasecreate",
-      "community": 2,
+      "community": 3,
       "norm_label": "stockpurchasecreate"
     },
     {
@@ -189,7 +207,7 @@
       "source_file": "backend\\main.py",
       "source_location": "L89",
       "id": "backend_main_staffcreate",
-      "community": 2,
+      "community": 3,
       "norm_label": "staffcreate"
     },
     {
@@ -198,7 +216,7 @@
       "source_file": "backend\\main.py",
       "source_location": "L95",
       "id": "backend_main_staffupdate",
-      "community": 2,
+      "community": 3,
       "norm_label": "staffupdate"
     },
     {
@@ -207,7 +225,7 @@
       "source_file": "backend\\main.py",
       "source_location": "L102",
       "id": "backend_main_tablecreate",
-      "community": 2,
+      "community": 3,
       "norm_label": "tablecreate"
     },
     {
@@ -216,7 +234,7 @@
       "source_file": "backend\\main.py",
       "source_location": "L109",
       "id": "backend_main_tableupdate",
-      "community": 2,
+      "community": 3,
       "norm_label": "tableupdate"
     },
     {
@@ -225,7 +243,7 @@
       "source_file": "backend\\main.py",
       "source_location": "L117",
       "id": "backend_main_offercreate",
-      "community": 2,
+      "community": 3,
       "norm_label": "offercreate"
     },
     {
@@ -234,7 +252,7 @@
       "source_file": "backend\\main.py",
       "source_location": "L126",
       "id": "backend_main_offerupdate",
-      "community": 2,
+      "community": 3,
       "norm_label": "offerupdate"
     },
     {
@@ -243,7 +261,7 @@
       "source_file": "backend\\main.py",
       "source_location": "L135",
       "id": "backend_main_billcreate",
-      "community": 2,
+      "community": 3,
       "norm_label": "billcreate"
     },
     {
@@ -252,50 +270,50 @@
       "source_file": "backend\\main.py",
       "source_location": "L141",
       "id": "backend_main_billitemadd",
-      "community": 2,
+      "community": 3,
       "norm_label": "billitemadd"
     },
     {
       "label": "BillItemUpdate",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L146",
+      "source_location": "L147",
       "id": "backend_main_billitemupdate",
-      "community": 9,
+      "community": 10,
       "norm_label": "billitemupdate"
     },
     {
       "label": "BillUpdate",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L151",
+      "source_location": "L153",
       "id": "backend_main_billupdate",
-      "community": 2,
+      "community": 3,
       "norm_label": "billupdate"
     },
     {
       "label": "BillSettle",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L161",
+      "source_location": "L166",
       "id": "backend_main_billsettle",
-      "community": 2,
+      "community": 3,
       "norm_label": "billsettle"
     },
     {
       "label": "ExpenseCreate",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L165",
+      "source_location": "L170",
       "id": "backend_main_expensecreate",
-      "community": 2,
+      "community": 3,
       "norm_label": "expensecreate"
     },
     {
       "label": "serve_index()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L177",
+      "source_location": "L182",
       "id": "backend_main_serve_index",
       "community": 0,
       "norm_label": "serve_index()"
@@ -304,16 +322,16 @@
       "label": "list_menu()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L188",
+      "source_location": "L193",
       "id": "backend_main_list_menu",
-      "community": 0,
+      "community": 7,
       "norm_label": "list_menu()"
     },
     {
       "label": "create_menu_item()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L217",
+      "source_location": "L221",
       "id": "backend_main_create_menu_item",
       "community": 0,
       "norm_label": "create_menu_item()"
@@ -322,7 +340,7 @@
       "label": "update_menu_item()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L250",
+      "source_location": "L254",
       "id": "backend_main_update_menu_item",
       "community": 0,
       "norm_label": "update_menu_item()"
@@ -331,7 +349,7 @@
       "label": "delete_menu_item()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L272",
+      "source_location": "L276",
       "id": "backend_main_delete_menu_item",
       "community": 0,
       "norm_label": "delete_menu_item()"
@@ -340,7 +358,7 @@
       "label": "list_stock_purchases()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L286",
+      "source_location": "L290",
       "id": "backend_main_list_stock_purchases",
       "community": 0,
       "norm_label": "list_stock_purchases()"
@@ -349,7 +367,7 @@
       "label": "record_stock_purchase()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L298",
+      "source_location": "L302",
       "id": "backend_main_record_stock_purchase",
       "community": 0,
       "norm_label": "record_stock_purchase()"
@@ -358,7 +376,7 @@
       "label": "list_staff()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L338",
+      "source_location": "L342",
       "id": "backend_main_list_staff",
       "community": 0,
       "norm_label": "list_staff()"
@@ -367,7 +385,7 @@
       "label": "create_staff()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L356",
+      "source_location": "L362",
       "id": "backend_main_create_staff",
       "community": 0,
       "norm_label": "create_staff()"
@@ -376,16 +394,25 @@
       "label": "update_staff()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L370",
+      "source_location": "L376",
       "id": "backend_main_update_staff",
       "community": 0,
       "norm_label": "update_staff()"
     },
     {
+      "label": "dismiss_staff()",
+      "file_type": "code",
+      "source_file": "backend\\main.py",
+      "source_location": "L395",
+      "id": "backend_main_dismiss_staff",
+      "community": 11,
+      "norm_label": "dismiss_staff()"
+    },
+    {
       "label": "list_tables()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L387",
+      "source_location": "L411",
       "id": "backend_main_list_tables",
       "community": 0,
       "norm_label": "list_tables()"
@@ -394,7 +421,7 @@
       "label": "create_table()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L411",
+      "source_location": "L435",
       "id": "backend_main_create_table",
       "community": 0,
       "norm_label": "create_table()"
@@ -403,7 +430,7 @@
       "label": "update_table()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L425",
+      "source_location": "L449",
       "id": "backend_main_update_table",
       "community": 0,
       "norm_label": "update_table()"
@@ -412,7 +439,7 @@
       "label": "list_offers()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L445",
+      "source_location": "L469",
       "id": "backend_main_list_offers",
       "community": 0,
       "norm_label": "list_offers()"
@@ -421,7 +448,7 @@
       "label": "create_offer()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L455",
+      "source_location": "L479",
       "id": "backend_main_create_offer",
       "community": 0,
       "norm_label": "create_offer()"
@@ -430,7 +457,7 @@
       "label": "update_offer()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L479",
+      "source_location": "L503",
       "id": "backend_main_update_offer",
       "community": 0,
       "norm_label": "update_offer()"
@@ -439,7 +466,7 @@
       "label": "list_bills()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L499",
+      "source_location": "L523",
       "id": "backend_main_list_bills",
       "community": 0,
       "norm_label": "list_bills()"
@@ -448,7 +475,7 @@
       "label": "create_or_get_bill()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L514",
+      "source_location": "L538",
       "id": "backend_main_create_or_get_bill",
       "community": 1,
       "norm_label": "create_or_get_bill()"
@@ -457,16 +484,16 @@
       "label": "get_bill()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L560",
+      "source_location": "L583",
       "id": "backend_main_get_bill",
-      "community": 0,
+      "community": 1,
       "norm_label": "get_bill()"
     },
     {
       "label": "add_bill_item()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L571",
+      "source_location": "L594",
       "id": "backend_main_add_bill_item",
       "community": 1,
       "norm_label": "add_bill_item()"
@@ -475,25 +502,25 @@
       "label": "update_bill_item()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L633",
+      "source_location": "L667",
       "id": "backend_main_update_bill_item",
-      "community": 9,
+      "community": 10,
       "norm_label": "update_bill_item()"
     },
     {
       "label": "remove_bill_item()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L671",
+      "source_location": "L702",
       "id": "backend_main_remove_bill_item",
-      "community": 9,
+      "community": 10,
       "norm_label": "remove_bill_item()"
     },
     {
       "label": "update_bill_details()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L676",
+      "source_location": "L707",
       "id": "backend_main_update_bill_details",
       "community": 1,
       "norm_label": "update_bill_details()"
@@ -502,7 +529,7 @@
       "label": "print_bill()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L712",
+      "source_location": "L749",
       "id": "backend_main_print_bill",
       "community": 1,
       "norm_label": "print_bill()"
@@ -511,16 +538,16 @@
       "label": "settle_bill()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L737",
+      "source_location": "L774",
       "id": "backend_main_settle_bill",
-      "community": 0,
+      "community": 1,
       "norm_label": "settle_bill()"
     },
     {
       "label": "cancel_bill()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L757",
+      "source_location": "L794",
       "id": "backend_main_cancel_bill",
       "community": 0,
       "norm_label": "cancel_bill()"
@@ -529,7 +556,7 @@
       "label": "list_expenses()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L782",
+      "source_location": "L813",
       "id": "backend_main_list_expenses",
       "community": 0,
       "norm_label": "list_expenses()"
@@ -538,7 +565,7 @@
       "label": "create_expense()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L798",
+      "source_location": "L829",
       "id": "backend_main_create_expense",
       "community": 0,
       "norm_label": "create_expense()"
@@ -547,7 +574,7 @@
       "label": "daily_report()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L813",
+      "source_location": "L844",
       "id": "backend_main_daily_report",
       "community": 0,
       "norm_label": "daily_report()"
@@ -556,7 +583,7 @@
       "label": "monthly_report()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L887",
+      "source_location": "L917",
       "id": "backend_main_monthly_report",
       "community": 0,
       "norm_label": "monthly_report()"
@@ -565,36 +592,36 @@
       "label": "get_settings()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L955",
+      "source_location": "L985",
       "id": "backend_main_get_settings",
-      "community": 0,
+      "community": 1,
       "norm_label": "get_settings()"
     },
     {
       "label": "update_settings()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L964",
+      "source_location": "L994",
       "id": "backend_main_update_settings",
-      "community": 0,
+      "community": 1,
       "norm_label": "update_settings()"
     },
     {
       "label": "get_printers()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L979",
+      "source_location": "L1009",
       "id": "backend_main_get_printers",
-      "community": 1,
+      "community": 6,
       "norm_label": "get_printers()"
     },
     {
       "label": "create_local_backup()",
       "file_type": "code",
       "source_file": "backend\\main.py",
-      "source_location": "L984",
+      "source_location": "L1014",
       "id": "backend_main_create_local_backup",
-      "community": 3,
+      "community": 2,
       "norm_label": "create_local_backup()"
     },
     {
@@ -607,13 +634,22 @@
       "norm_label": "fastapi backend for the offline bar & restaurant pos."
     },
     {
-      "label": "Update discount (% or \u20b9), weekly offer, staff, or payment mode on any non-cancel",
+      "label": "Dismiss a staff member and unassign them from any tables.",
       "file_type": "rationale",
       "source_file": "backend\\main.py",
-      "source_location": "L677",
-      "id": "backend_main_rationale_677",
+      "source_location": "L396",
+      "id": "backend_main_rationale_396",
+      "community": 11,
+      "norm_label": "dismiss a staff member and unassign them from any tables."
+    },
+    {
+      "label": "Update special discount label/%/\u20b9, weekly offer, extra charges, staff, or paymen",
+      "file_type": "rationale",
+      "source_file": "backend\\main.py",
+      "source_location": "L708",
+      "id": "backend_main_rationale_708",
       "community": 1,
-      "norm_label": "update discount (% or \u20b9), weekly offer, staff, or payment mode on any non-cancel"
+      "norm_label": "update special discount label/%/\u20b9, weekly offer, extra charges, staff, or paymen"
     },
     {
       "label": "printer.py",
@@ -621,7 +657,7 @@
       "source_file": "backend\\printer.py",
       "source_location": "L1",
       "id": "backend_printer_py",
-      "community": 1,
+      "community": 6,
       "norm_label": "printer.py"
     },
     {
@@ -637,18 +673,18 @@
       "label": "list_windows_printers()",
       "file_type": "code",
       "source_file": "backend\\printer.py",
-      "source_location": "L91",
+      "source_location": "L92",
       "id": "backend_printer_list_windows_printers",
-      "community": 1,
+      "community": 6,
       "norm_label": "list_windows_printers()"
     },
     {
       "label": "send_to_windows_printer()",
       "file_type": "code",
       "source_file": "backend\\printer.py",
-      "source_location": "L109",
+      "source_location": "L110",
       "id": "backend_printer_send_to_windows_printer",
-      "community": 1,
+      "community": 6,
       "norm_label": "send_to_windows_printer()"
     },
     {
@@ -657,7 +693,7 @@
       "source_file": "backend\\printer.py",
       "source_location": "L1",
       "id": "backend_printer_rationale_1",
-      "community": 1,
+      "community": 6,
       "norm_label": "thermal receipt formatter (80mm / 58mm) and windows local printer bridge."
     },
     {
@@ -673,18 +709,18 @@
       "label": "Return locally installed Windows printers (safe fallback if none/sandboxed).",
       "file_type": "rationale",
       "source_file": "backend\\printer.py",
-      "source_location": "L92",
-      "id": "backend_printer_rationale_92",
-      "community": 1,
+      "source_location": "L93",
+      "id": "backend_printer_rationale_93",
+      "community": 6,
       "norm_label": "return locally installed windows printers (safe fallback if none/sandboxed)."
     },
     {
       "label": "Send formatted receipt directly to the configured Windows billing printer.",
       "file_type": "rationale",
       "source_file": "backend\\printer.py",
-      "source_location": "L110",
-      "id": "backend_printer_rationale_110",
-      "community": 1,
+      "source_location": "L111",
+      "id": "backend_printer_rationale_111",
+      "community": 6,
       "norm_label": "send formatted receipt directly to the configured windows billing printer."
     },
     {
@@ -693,7 +729,7 @@
       "source_file": "backend\\search.py",
       "source_location": "L1",
       "id": "backend_search_py",
-      "community": 5,
+      "community": 7,
       "norm_label": "search.py"
     },
     {
@@ -702,7 +738,7 @@
       "source_file": "backend\\search.py",
       "source_location": "L13",
       "id": "backend_search_initials",
-      "community": 5,
+      "community": 7,
       "norm_label": "_initials()"
     },
     {
@@ -711,7 +747,7 @@
       "source_file": "backend\\search.py",
       "source_location": "L17",
       "id": "backend_search_is_subsequence",
-      "community": 5,
+      "community": 7,
       "norm_label": "_is_subsequence()"
     },
     {
@@ -720,7 +756,7 @@
       "source_file": "backend\\search.py",
       "source_location": "L22",
       "id": "backend_search_score_menu_item",
-      "community": 5,
+      "community": 7,
       "norm_label": "score_menu_item()"
     },
     {
@@ -729,7 +765,7 @@
       "source_file": "backend\\search.py",
       "source_location": "L81",
       "id": "backend_search_search_menu_items",
-      "community": 5,
+      "community": 7,
       "norm_label": "search_menu_items()"
     },
     {
@@ -738,7 +774,7 @@
       "source_file": "backend\\search.py",
       "source_location": "L1",
       "id": "backend_search_rationale_1",
-      "community": 5,
+      "community": 7,
       "norm_label": "smart fuzzy + acronym + popularity-ranked search for rapid pos billing.  solves"
     },
     {
@@ -747,7 +783,7 @@
       "source_file": "backend\\search.py",
       "source_location": "L23",
       "id": "backend_search_rationale_23",
-      "community": 5,
+      "community": 7,
       "norm_label": "return a relevance score >= 0 (0 means no match)."
     },
     {
@@ -774,7 +810,7 @@
       "source_file": "static\\app.js",
       "source_location": "L14",
       "id": "static_app",
-      "community": 6,
+      "community": 5,
       "norm_label": "$()"
     },
     {
@@ -792,7 +828,7 @@
       "source_file": "static\\app.js",
       "source_location": "L24",
       "id": "static_app_api",
-      "community": 8,
+      "community": 9,
       "norm_label": "api()"
     },
     {
@@ -801,41 +837,59 @@
       "source_file": "static\\app.js",
       "source_location": "L36",
       "id": "static_app_money",
-      "community": 8,
+      "community": 9,
       "norm_label": "money()"
+    },
+    {
+      "label": "scoreItemLocal()",
+      "file_type": "code",
+      "source_file": "static\\app.js",
+      "source_location": "L44",
+      "id": "static_app_scoreitemlocal",
+      "community": 4,
+      "norm_label": "scoreitemlocal()"
+    },
+    {
+      "label": "runPosSearchLocal()",
+      "file_type": "code",
+      "source_file": "static\\app.js",
+      "source_location": "L68",
+      "id": "static_app_runpossearchlocal",
+      "community": 4,
+      "norm_label": "runpossearchlocal()"
     },
     {
       "label": "initApp()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L44",
+      "source_location": "L86",
       "id": "static_app_initapp",
-      "community": 6,
+      "community": 5,
       "norm_label": "initapp()"
     },
     {
       "label": "setupNavigation()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L59",
+      "source_location": "L98",
       "id": "static_app_setupnavigation",
-      "community": 6,
+      "community": 5,
       "norm_label": "setupnavigation()"
     },
     {
       "label": "loadSettings()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L89",
+      "source_location": "L124",
       "id": "static_app_loadsettings",
-      "community": 6,
+      "community": 5,
       "norm_label": "loadsettings()"
     },
     {
       "label": "loadMenu()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L114",
+      "source_location": "L149",
       "id": "static_app_loadmenu",
       "community": 4,
       "norm_label": "loadmenu()"
@@ -844,79 +898,61 @@
       "label": "loadStaff()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L122",
+      "source_location": "L156",
       "id": "static_app_loadstaff",
-      "community": 11,
+      "community": 5,
       "norm_label": "loadstaff()"
     },
     {
       "label": "loadTables()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L128",
+      "source_location": "L162",
       "id": "static_app_loadtables",
-      "community": 7,
+      "community": 8,
       "norm_label": "loadtables()"
     },
     {
       "label": "loadOffers()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L134",
+      "source_location": "L168",
       "id": "static_app_loadoffers",
-      "community": 10,
+      "community": 4,
       "norm_label": "loadoffers()"
-    },
-    {
-      "label": "loadPurchases()",
-      "file_type": "code",
-      "source_file": "static\\app.js",
-      "source_location": "L140",
-      "id": "static_app_loadpurchases",
-      "community": 6,
-      "norm_label": "loadpurchases()"
     },
     {
       "label": "renderTablesStrip()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L158",
+      "source_location": "L177",
       "id": "static_app_rendertablesstrip",
-      "community": 7,
+      "community": 8,
       "norm_label": "rendertablesstrip()"
     },
     {
       "label": "openTableBill()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L176",
+      "source_location": "L195",
       "id": "static_app_opentablebill",
-      "community": 7,
+      "community": 8,
       "norm_label": "opentablebill()"
     },
     {
       "label": "renderCategoryPills()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L186",
+      "source_location": "L205",
       "id": "static_app_rendercategorypills",
       "community": 4,
       "norm_label": "rendercategorypills()"
     },
     {
-      "label": "runPosSearch()",
-      "file_type": "code",
-      "source_file": "static\\app.js",
-      "source_location": "L203",
-      "id": "static_app_runpossearch",
-      "community": 4,
-      "norm_label": "runpossearch()"
-    },
-    {
       "label": "renderPosMenuGrid()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L215",
+      "source_location": "L222",
       "id": "static_app_renderposmenugrid",
       "community": 4,
       "norm_label": "renderposmenugrid()"
@@ -925,126 +961,117 @@
       "label": "addItemToActiveBill()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L243",
+      "source_location": "L275",
       "id": "static_app_additemtoactivebill",
-      "community": 7,
+      "community": 8,
       "norm_label": "additemtoactivebill()"
     },
     {
       "label": "populateBillStaffSelect()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L259",
+      "source_location": "L290",
       "id": "static_app_populatebillstaffselect",
-      "community": 11,
+      "community": 5,
       "norm_label": "populatebillstaffselect()"
     },
     {
       "label": "populateBillOfferSelect()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L265",
+      "source_location": "L296",
       "id": "static_app_populatebillofferselect",
-      "community": 10,
+      "community": 4,
       "norm_label": "populatebillofferselect()"
     },
     {
       "label": "renderActiveBill()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L277",
+      "source_location": "L308",
       "id": "static_app_renderactivebill",
-      "community": 7,
+      "community": 8,
       "norm_label": "renderactivebill()"
     },
     {
       "label": "setupPosEvents()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L355",
+      "source_location": "L408",
       "id": "static_app_setupposevents",
-      "community": 6,
+      "community": 5,
       "norm_label": "setupposevents()"
     },
     {
       "label": "openRecentBillsModal()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L496",
+      "source_location": "L571",
       "id": "static_app_openrecentbillsmodal",
-      "community": 8,
+      "community": 9,
       "norm_label": "openrecentbillsmodal()"
     },
     {
       "label": "renderMenuTable()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L532",
+      "source_location": "L607",
       "id": "static_app_rendermenutable",
       "community": 4,
       "norm_label": "rendermenutable()"
     },
     {
-      "label": "populateInventoryItemSelect()",
-      "file_type": "code",
-      "source_file": "static\\app.js",
-      "source_location": "L570",
-      "id": "static_app_populateinventoryitemselect",
-      "community": 4,
-      "norm_label": "populateinventoryitemselect()"
-    },
-    {
       "label": "renderStaffTable()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L576",
+      "source_location": "L658",
       "id": "static_app_renderstafftable",
-      "community": 11,
+      "community": 5,
       "norm_label": "renderstafftable()"
     },
     {
       "label": "renderTablesManage()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L589",
+      "source_location": "L681",
       "id": "static_app_rendertablesmanage",
-      "community": 7,
+      "community": 8,
       "norm_label": "rendertablesmanage()"
     },
     {
       "label": "renderOffersTable()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L624",
+      "source_location": "L716",
       "id": "static_app_renderofferstable",
-      "community": 10,
+      "community": 4,
       "norm_label": "renderofferstable()"
     },
     {
       "label": "loadDailyReport()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L653",
+      "source_location": "L745",
       "id": "static_app_loaddailyreport",
-      "community": 8,
+      "community": 9,
       "norm_label": "loaddailyreport()"
     },
     {
       "label": "loadMonthlyReport()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L673",
+      "source_location": "L765",
       "id": "static_app_loadmonthlyreport",
-      "community": 8,
+      "community": 9,
       "norm_label": "loadmonthlyreport()"
     },
     {
       "label": "setupManagementEvents()",
       "file_type": "code",
       "source_file": "static\\app.js",
-      "source_location": "L691",
+      "source_location": "L782",
       "id": "static_app_setupmanagementevents",
-      "community": 6,
+      "community": 5,
       "norm_label": "setupmanagementevents()"
     },
     {
@@ -1053,7 +1080,7 @@
       "source_file": "tests\\test_pos_core.py",
       "source_location": "L1",
       "id": "tests_test_pos_core_py",
-      "community": 3,
+      "community": 2,
       "norm_label": "test_pos_core.py"
     },
     {
@@ -1062,35 +1089,35 @@
       "source_file": "tests\\test_pos_core.py",
       "source_location": "L16",
       "id": "tests_test_pos_core_client",
-      "community": 3,
+      "community": 2,
       "norm_label": "client()"
     },
     {
-      "label": "test_smart_search_cheese_balls_ranks_first()",
+      "label": "test_demo_seed_has_5_food_and_5_drinks_and_smart_search()",
       "file_type": "code",
       "source_file": "tests\\test_pos_core.py",
       "source_location": "L25",
-      "id": "tests_test_pos_core_test_smart_search_cheese_balls_ranks_first",
-      "community": 3,
-      "norm_label": "test_smart_search_cheese_balls_ranks_first()"
+      "id": "tests_test_pos_core_test_demo_seed_has_5_food_and_5_drinks_and_smart_search",
+      "community": 2,
+      "norm_label": "test_demo_seed_has_5_food_and_5_drinks_and_smart_search()"
     },
     {
-      "label": "test_billing_discount_reprint_and_settle()",
+      "label": "test_30ml_60ml_custom_discount_extra_charge_reprint_and_settle()",
       "file_type": "code",
       "source_file": "tests\\test_pos_core.py",
-      "source_location": "L39",
-      "id": "tests_test_pos_core_test_billing_discount_reprint_and_settle",
-      "community": 3,
-      "norm_label": "test_billing_discount_reprint_and_settle()"
+      "source_location": "L37",
+      "id": "tests_test_pos_core_test_30ml_60ml_custom_discount_extra_charge_reprint_and_settle",
+      "community": 2,
+      "norm_label": "test_30ml_60ml_custom_discount_extra_charge_reprint_and_settle()"
     },
     {
-      "label": "test_gst_rate_change_and_monthly_pnl()",
+      "label": "test_staff_add_and_dismiss()",
       "file_type": "code",
       "source_file": "tests\\test_pos_core.py",
-      "source_location": "L90",
-      "id": "tests_test_pos_core_test_gst_rate_change_and_monthly_pnl",
-      "community": 3,
-      "norm_label": "test_gst_rate_change_and_monthly_pnl()"
+      "source_location": "L85",
+      "id": "tests_test_pos_core_test_staff_add_and_dismiss",
+      "community": 2,
+      "norm_label": "test_staff_add_and_dismiss()"
     },
     {
       "label": "Automated tests for CopperBar Offline POS.",
@@ -1098,8 +1125,89 @@
       "source_file": "tests\\test_pos_core.py",
       "source_location": "L1",
       "id": "tests_test_pos_core_rationale_1",
-      "community": 3,
+      "community": 2,
       "norm_label": "automated tests for copperbar offline pos."
+    },
+    {
+      "label": "Update discount (% or \u20b9), weekly offer, staff, or payment mode on any non-cancel",
+      "file_type": "rationale",
+      "source_file": "backend\\main.py",
+      "source_location": "L677",
+      "community": 1,
+      "norm_label": "update discount (% or \u20b9), weekly offer, staff, or payment mode on any non-cancel",
+      "id": "backend_main_rationale_677"
+    },
+    {
+      "label": "Return locally installed Windows printers (safe fallback if none/sandboxed).",
+      "file_type": "rationale",
+      "source_file": "backend\\printer.py",
+      "source_location": "L92",
+      "community": 6,
+      "norm_label": "return locally installed windows printers (safe fallback if none/sandboxed).",
+      "id": "backend_printer_rationale_92"
+    },
+    {
+      "label": "Send formatted receipt directly to the configured Windows billing printer.",
+      "file_type": "rationale",
+      "source_file": "backend\\printer.py",
+      "source_location": "L110",
+      "community": 6,
+      "norm_label": "send formatted receipt directly to the configured windows billing printer.",
+      "id": "backend_printer_rationale_110"
+    },
+    {
+      "label": "loadPurchases()",
+      "file_type": "code",
+      "source_file": "static\\app.js",
+      "source_location": "L140",
+      "community": 5,
+      "norm_label": "loadpurchases()",
+      "id": "static_app_loadpurchases"
+    },
+    {
+      "label": "runPosSearch()",
+      "file_type": "code",
+      "source_file": "static\\app.js",
+      "source_location": "L203",
+      "community": 4,
+      "norm_label": "runpossearch()",
+      "id": "static_app_runpossearch"
+    },
+    {
+      "label": "populateInventoryItemSelect()",
+      "file_type": "code",
+      "source_file": "static\\app.js",
+      "source_location": "L570",
+      "community": 4,
+      "norm_label": "populateinventoryitemselect()",
+      "id": "static_app_populateinventoryitemselect"
+    },
+    {
+      "label": "test_smart_search_cheese_balls_ranks_first()",
+      "file_type": "code",
+      "source_file": "tests\\test_pos_core.py",
+      "source_location": "L25",
+      "community": 2,
+      "norm_label": "test_smart_search_cheese_balls_ranks_first()",
+      "id": "tests_test_pos_core_test_smart_search_cheese_balls_ranks_first"
+    },
+    {
+      "label": "test_billing_discount_reprint_and_settle()",
+      "file_type": "code",
+      "source_file": "tests\\test_pos_core.py",
+      "source_location": "L39",
+      "community": 2,
+      "norm_label": "test_billing_discount_reprint_and_settle()",
+      "id": "tests_test_pos_core_test_billing_discount_reprint_and_settle"
+    },
+    {
+      "label": "test_gst_rate_change_and_monthly_pnl()",
+      "file_type": "code",
+      "source_file": "tests\\test_pos_core.py",
+      "source_location": "L90",
+      "community": 2,
+      "norm_label": "test_gst_rate_change_and_monthly_pnl()",
+      "id": "tests_test_pos_core_test_gst_rate_change_and_monthly_pnl"
     }
   ],
   "links": [
@@ -1109,9 +1217,9 @@
       "source_file": "backend\\billing.py",
       "source_location": "L10",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_billing_py",
-      "target": "backend_billing_get_settings_dict",
-      "confidence_score": 1.0
+      "target": "backend_billing_get_settings_dict"
     },
     {
       "relation": "contains",
@@ -1119,9 +1227,9 @@
       "source_file": "backend\\billing.py",
       "source_location": "L15",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_billing_py",
-      "target": "backend_billing_generate_bill_number",
-      "confidence_score": 1.0
+      "target": "backend_billing_generate_bill_number"
     },
     {
       "relation": "contains",
@@ -1129,9 +1237,9 @@
       "source_file": "backend\\billing.py",
       "source_location": "L30",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_billing_py",
-      "target": "backend_billing_resolve_item_tax_rate",
-      "confidence_score": 1.0
+      "target": "backend_billing_resolve_item_tax_rate"
     },
     {
       "relation": "contains",
@@ -1139,9 +1247,9 @@
       "source_file": "backend\\billing.py",
       "source_location": "L38",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_billing_py",
-      "target": "backend_billing_recalculate_bill",
-      "confidence_score": 1.0
+      "target": "backend_billing_recalculate_bill"
     },
     {
       "relation": "contains",
@@ -1149,9 +1257,9 @@
       "source_file": "backend\\billing.py",
       "source_location": "L175",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_billing_py",
-      "target": "backend_billing_get_bill_detail",
-      "confidence_score": 1.0
+      "target": "backend_billing_get_bill_detail"
     },
     {
       "relation": "rationale_for",
@@ -1159,9 +1267,9 @@
       "source_file": "backend\\billing.py",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_billing_rationale_1",
-      "target": "backend_billing_py",
-      "confidence_score": 1.0
+      "target": "backend_billing_py"
     },
     {
       "relation": "calls",
@@ -1170,9 +1278,9 @@
       "source_file": "backend\\billing.py",
       "source_location": "L44",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_billing_recalculate_bill",
-      "target": "backend_billing_get_settings_dict",
-      "confidence_score": 1.0
+      "target": "backend_billing_get_settings_dict"
     },
     {
       "relation": "calls",
@@ -1247,9 +1355,9 @@
       "source_file": "backend\\billing.py",
       "source_location": "L172",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_billing_recalculate_bill",
-      "target": "backend_billing_get_bill_detail",
-      "confidence_score": 1.0
+      "target": "backend_billing_get_bill_detail"
     },
     {
       "relation": "rationale_for",
@@ -1257,9 +1365,9 @@
       "source_file": "backend\\billing.py",
       "source_location": "L39",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_billing_rationale_39",
-      "target": "backend_billing_recalculate_bill",
-      "confidence_score": 1.0
+      "target": "backend_billing_recalculate_bill"
     },
     {
       "relation": "calls",
@@ -1355,9 +1463,9 @@
       "source_file": "backend\\database.py",
       "source_location": "L14",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_database_py",
-      "target": "backend_database_get_db_path",
-      "confidence_score": 1.0
+      "target": "backend_database_get_db_path"
     },
     {
       "relation": "contains",
@@ -1365,8 +1473,18 @@
       "source_file": "backend\\database.py",
       "source_location": "L19",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_database_py",
-      "target": "backend_database_get_connection",
+      "target": "backend_database_get_connection"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "backend\\database.py",
+      "source_location": "L168",
+      "weight": 1.0,
+      "source": "backend_database_py",
+      "target": "backend_database_ensure_migrations",
       "confidence_score": 1.0
     },
     {
@@ -1375,9 +1493,9 @@
       "source_file": "backend\\database.py",
       "source_location": "L161",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_database_py",
-      "target": "backend_database_init_db",
-      "confidence_score": 1.0
+      "target": "backend_database_init_db"
     },
     {
       "relation": "contains",
@@ -1385,9 +1503,9 @@
       "source_file": "backend\\database.py",
       "source_location": "L177",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_database_py",
-      "target": "backend_database_seed_initial_data",
-      "confidence_score": 1.0
+      "target": "backend_database_seed_initial_data"
     },
     {
       "relation": "rationale_for",
@@ -1395,9 +1513,9 @@
       "source_file": "backend\\database.py",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_database_rationale_1",
-      "target": "backend_database_py",
-      "confidence_score": 1.0
+      "target": "backend_database_py"
     },
     {
       "relation": "calls",
@@ -1406,9 +1524,9 @@
       "source_file": "backend\\database.py",
       "source_location": "L20",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_database_get_connection",
-      "target": "backend_database_get_db_path",
-      "confidence_score": 1.0
+      "target": "backend_database_get_db_path"
     },
     {
       "relation": "calls",
@@ -1428,9 +1546,9 @@
       "source_file": "backend\\database.py",
       "source_location": "L162",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_database_init_db",
-      "target": "backend_database_get_connection",
-      "confidence_score": 1.0
+      "target": "backend_database_get_connection"
     },
     {
       "relation": "calls",
@@ -1529,6 +1647,17 @@
       "source_location": "L371",
       "weight": 1.0,
       "source": "backend_main_update_staff",
+      "target": "backend_database_get_connection"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "backend\\main.py",
+      "source_location": "L397",
+      "weight": 1.0,
+      "source": "backend_main_dismiss_staff",
       "target": "backend_database_get_connection"
     },
     {
@@ -1767,11 +1896,32 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend\\database.py",
-      "source_location": "L171",
+      "source_location": "L188",
       "weight": 1.0,
       "source": "backend_database_init_db",
-      "target": "backend_database_seed_initial_data",
+      "target": "backend_database_ensure_migrations",
       "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "backend\\database.py",
+      "source_location": "L169",
+      "weight": 1.0,
+      "source": "backend_database_rationale_169",
+      "target": "backend_database_ensure_migrations",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "backend\\database.py",
+      "source_location": "L171",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "backend_database_init_db",
+      "target": "backend_database_seed_initial_data"
     },
     {
       "relation": "calls",
@@ -1801,9 +1951,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L35",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_lifespan",
-      "confidence_score": 1.0
+      "target": "backend_main_lifespan"
     },
     {
       "relation": "contains",
@@ -1811,9 +1961,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L49",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_menuitemcreate",
-      "confidence_score": 1.0
+      "target": "backend_main_menuitemcreate"
     },
     {
       "relation": "contains",
@@ -1821,9 +1971,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L64",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_menuitemupdate",
-      "confidence_score": 1.0
+      "target": "backend_main_menuitemupdate"
     },
     {
       "relation": "contains",
@@ -1831,9 +1981,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L80",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_stockpurchasecreate",
-      "confidence_score": 1.0
+      "target": "backend_main_stockpurchasecreate"
     },
     {
       "relation": "contains",
@@ -1841,9 +1991,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L89",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_staffcreate",
-      "confidence_score": 1.0
+      "target": "backend_main_staffcreate"
     },
     {
       "relation": "contains",
@@ -1851,9 +2001,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L95",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_staffupdate",
-      "confidence_score": 1.0
+      "target": "backend_main_staffupdate"
     },
     {
       "relation": "contains",
@@ -1861,9 +2011,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L102",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_tablecreate",
-      "confidence_score": 1.0
+      "target": "backend_main_tablecreate"
     },
     {
       "relation": "contains",
@@ -1871,9 +2021,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L109",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_tableupdate",
-      "confidence_score": 1.0
+      "target": "backend_main_tableupdate"
     },
     {
       "relation": "contains",
@@ -1881,9 +2031,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L117",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_offercreate",
-      "confidence_score": 1.0
+      "target": "backend_main_offercreate"
     },
     {
       "relation": "contains",
@@ -1891,9 +2041,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L126",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_offerupdate",
-      "confidence_score": 1.0
+      "target": "backend_main_offerupdate"
     },
     {
       "relation": "contains",
@@ -1901,9 +2051,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L135",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_billcreate",
-      "confidence_score": 1.0
+      "target": "backend_main_billcreate"
     },
     {
       "relation": "contains",
@@ -1911,9 +2061,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L141",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_billitemadd",
-      "confidence_score": 1.0
+      "target": "backend_main_billitemadd"
     },
     {
       "relation": "contains",
@@ -1921,9 +2071,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L146",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_billitemupdate",
-      "confidence_score": 1.0
+      "target": "backend_main_billitemupdate"
     },
     {
       "relation": "contains",
@@ -1931,9 +2081,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L151",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_billupdate",
-      "confidence_score": 1.0
+      "target": "backend_main_billupdate"
     },
     {
       "relation": "contains",
@@ -1941,9 +2091,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L161",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_billsettle",
-      "confidence_score": 1.0
+      "target": "backend_main_billsettle"
     },
     {
       "relation": "contains",
@@ -1951,9 +2101,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L165",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_expensecreate",
-      "confidence_score": 1.0
+      "target": "backend_main_expensecreate"
     },
     {
       "relation": "contains",
@@ -1961,9 +2111,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L177",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_serve_index",
-      "confidence_score": 1.0
+      "target": "backend_main_serve_index"
     },
     {
       "relation": "contains",
@@ -1971,9 +2121,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L188",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_list_menu",
-      "confidence_score": 1.0
+      "target": "backend_main_list_menu"
     },
     {
       "relation": "contains",
@@ -1981,9 +2131,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L217",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_create_menu_item",
-      "confidence_score": 1.0
+      "target": "backend_main_create_menu_item"
     },
     {
       "relation": "contains",
@@ -1991,9 +2141,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L250",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_update_menu_item",
-      "confidence_score": 1.0
+      "target": "backend_main_update_menu_item"
     },
     {
       "relation": "contains",
@@ -2001,9 +2151,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L272",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_delete_menu_item",
-      "confidence_score": 1.0
+      "target": "backend_main_delete_menu_item"
     },
     {
       "relation": "contains",
@@ -2011,9 +2161,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L286",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_list_stock_purchases",
-      "confidence_score": 1.0
+      "target": "backend_main_list_stock_purchases"
     },
     {
       "relation": "contains",
@@ -2021,9 +2171,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L298",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_record_stock_purchase",
-      "confidence_score": 1.0
+      "target": "backend_main_record_stock_purchase"
     },
     {
       "relation": "contains",
@@ -2031,9 +2181,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L338",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_list_staff",
-      "confidence_score": 1.0
+      "target": "backend_main_list_staff"
     },
     {
       "relation": "contains",
@@ -2041,9 +2191,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L356",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_create_staff",
-      "confidence_score": 1.0
+      "target": "backend_main_create_staff"
     },
     {
       "relation": "contains",
@@ -2051,8 +2201,18 @@
       "source_file": "backend\\main.py",
       "source_location": "L370",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_update_staff",
+      "target": "backend_main_update_staff"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "backend\\main.py",
+      "source_location": "L395",
+      "weight": 1.0,
+      "source": "backend_main_py",
+      "target": "backend_main_dismiss_staff",
       "confidence_score": 1.0
     },
     {
@@ -2061,9 +2221,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L387",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_list_tables",
-      "confidence_score": 1.0
+      "target": "backend_main_list_tables"
     },
     {
       "relation": "contains",
@@ -2071,9 +2231,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L411",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_create_table",
-      "confidence_score": 1.0
+      "target": "backend_main_create_table"
     },
     {
       "relation": "contains",
@@ -2081,9 +2241,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L425",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_update_table",
-      "confidence_score": 1.0
+      "target": "backend_main_update_table"
     },
     {
       "relation": "contains",
@@ -2091,9 +2251,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L445",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_list_offers",
-      "confidence_score": 1.0
+      "target": "backend_main_list_offers"
     },
     {
       "relation": "contains",
@@ -2101,9 +2261,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L455",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_create_offer",
-      "confidence_score": 1.0
+      "target": "backend_main_create_offer"
     },
     {
       "relation": "contains",
@@ -2111,9 +2271,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L479",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_update_offer",
-      "confidence_score": 1.0
+      "target": "backend_main_update_offer"
     },
     {
       "relation": "contains",
@@ -2121,9 +2281,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L499",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_list_bills",
-      "confidence_score": 1.0
+      "target": "backend_main_list_bills"
     },
     {
       "relation": "contains",
@@ -2131,9 +2291,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L514",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_create_or_get_bill",
-      "confidence_score": 1.0
+      "target": "backend_main_create_or_get_bill"
     },
     {
       "relation": "contains",
@@ -2141,9 +2301,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L560",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_get_bill",
-      "confidence_score": 1.0
+      "target": "backend_main_get_bill"
     },
     {
       "relation": "contains",
@@ -2151,9 +2311,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L571",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_add_bill_item",
-      "confidence_score": 1.0
+      "target": "backend_main_add_bill_item"
     },
     {
       "relation": "contains",
@@ -2161,9 +2321,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L633",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_update_bill_item",
-      "confidence_score": 1.0
+      "target": "backend_main_update_bill_item"
     },
     {
       "relation": "contains",
@@ -2171,9 +2331,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L671",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_remove_bill_item",
-      "confidence_score": 1.0
+      "target": "backend_main_remove_bill_item"
     },
     {
       "relation": "contains",
@@ -2181,9 +2341,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L676",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_update_bill_details",
-      "confidence_score": 1.0
+      "target": "backend_main_update_bill_details"
     },
     {
       "relation": "contains",
@@ -2191,9 +2351,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L712",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_print_bill",
-      "confidence_score": 1.0
+      "target": "backend_main_print_bill"
     },
     {
       "relation": "contains",
@@ -2201,9 +2361,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L737",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_settle_bill",
-      "confidence_score": 1.0
+      "target": "backend_main_settle_bill"
     },
     {
       "relation": "contains",
@@ -2211,9 +2371,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L757",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_cancel_bill",
-      "confidence_score": 1.0
+      "target": "backend_main_cancel_bill"
     },
     {
       "relation": "contains",
@@ -2221,9 +2381,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L782",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_list_expenses",
-      "confidence_score": 1.0
+      "target": "backend_main_list_expenses"
     },
     {
       "relation": "contains",
@@ -2231,9 +2391,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L798",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_create_expense",
-      "confidence_score": 1.0
+      "target": "backend_main_create_expense"
     },
     {
       "relation": "contains",
@@ -2241,9 +2401,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L813",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_daily_report",
-      "confidence_score": 1.0
+      "target": "backend_main_daily_report"
     },
     {
       "relation": "contains",
@@ -2251,9 +2411,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L887",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_monthly_report",
-      "confidence_score": 1.0
+      "target": "backend_main_monthly_report"
     },
     {
       "relation": "contains",
@@ -2261,9 +2421,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L955",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_get_settings",
-      "confidence_score": 1.0
+      "target": "backend_main_get_settings"
     },
     {
       "relation": "contains",
@@ -2271,9 +2431,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L964",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_update_settings",
-      "confidence_score": 1.0
+      "target": "backend_main_update_settings"
     },
     {
       "relation": "contains",
@@ -2281,9 +2441,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L979",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_get_printers",
-      "confidence_score": 1.0
+      "target": "backend_main_get_printers"
     },
     {
       "relation": "contains",
@@ -2291,9 +2451,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L984",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_py",
-      "target": "backend_main_create_local_backup",
-      "confidence_score": 1.0
+      "target": "backend_main_create_local_backup"
     },
     {
       "relation": "rationale_for",
@@ -2301,9 +2461,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_rationale_1",
-      "target": "backend_main_py",
-      "confidence_score": 1.0
+      "target": "backend_main_py"
     },
     {
       "relation": "inherits",
@@ -2311,9 +2471,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L49",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_menuitemcreate",
-      "target": "basemodel",
-      "confidence_score": 1.0
+      "target": "basemodel"
     },
     {
       "relation": "inherits",
@@ -2321,9 +2481,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L64",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_menuitemupdate",
-      "target": "basemodel",
-      "confidence_score": 1.0
+      "target": "basemodel"
     },
     {
       "relation": "inherits",
@@ -2331,9 +2491,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L80",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_stockpurchasecreate",
-      "target": "basemodel",
-      "confidence_score": 1.0
+      "target": "basemodel"
     },
     {
       "relation": "inherits",
@@ -2341,9 +2501,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L89",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_staffcreate",
-      "target": "basemodel",
-      "confidence_score": 1.0
+      "target": "basemodel"
     },
     {
       "relation": "inherits",
@@ -2351,9 +2511,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L95",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_staffupdate",
-      "target": "basemodel",
-      "confidence_score": 1.0
+      "target": "basemodel"
     },
     {
       "relation": "inherits",
@@ -2361,9 +2521,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L102",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_tablecreate",
-      "target": "basemodel",
-      "confidence_score": 1.0
+      "target": "basemodel"
     },
     {
       "relation": "inherits",
@@ -2371,9 +2531,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L109",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_tableupdate",
-      "target": "basemodel",
-      "confidence_score": 1.0
+      "target": "basemodel"
     },
     {
       "relation": "inherits",
@@ -2381,9 +2541,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L117",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_offercreate",
-      "target": "basemodel",
-      "confidence_score": 1.0
+      "target": "basemodel"
     },
     {
       "relation": "inherits",
@@ -2391,9 +2551,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L126",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_offerupdate",
-      "target": "basemodel",
-      "confidence_score": 1.0
+      "target": "basemodel"
     },
     {
       "relation": "inherits",
@@ -2401,9 +2561,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L135",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_billcreate",
-      "target": "basemodel",
-      "confidence_score": 1.0
+      "target": "basemodel"
     },
     {
       "relation": "inherits",
@@ -2411,9 +2571,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L141",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_billitemadd",
-      "target": "basemodel",
-      "confidence_score": 1.0
+      "target": "basemodel"
     },
     {
       "relation": "inherits",
@@ -2421,9 +2581,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L146",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_billitemupdate",
-      "target": "basemodel",
-      "confidence_score": 1.0
+      "target": "basemodel"
     },
     {
       "relation": "inherits",
@@ -2431,9 +2591,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L151",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_billupdate",
-      "target": "basemodel",
-      "confidence_score": 1.0
+      "target": "basemodel"
     },
     {
       "relation": "inherits",
@@ -2441,9 +2601,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L161",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_billsettle",
-      "target": "basemodel",
-      "confidence_score": 1.0
+      "target": "basemodel"
     },
     {
       "relation": "inherits",
@@ -2451,9 +2611,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L165",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_expensecreate",
-      "target": "basemodel",
-      "confidence_score": 1.0
+      "target": "basemodel"
     },
     {
       "relation": "calls",
@@ -2462,9 +2622,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L672",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_remove_bill_item",
-      "target": "backend_main_billitemupdate",
-      "confidence_score": 1.0
+      "target": "backend_main_billitemupdate"
     },
     {
       "relation": "calls",
@@ -2478,14 +2638,34 @@
       "target": "backend_search_search_menu_items"
     },
     {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "backend\\main.py",
+      "source_location": "L396",
+      "weight": 1.0,
+      "source": "backend_main_rationale_396",
+      "target": "backend_main_dismiss_staff",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "backend\\main.py",
       "source_location": "L672",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_remove_bill_item",
-      "target": "backend_main_update_bill_item",
+      "target": "backend_main_update_bill_item"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "backend\\main.py",
+      "source_location": "L708",
+      "weight": 1.0,
+      "source": "backend_main_rationale_708",
+      "target": "backend_main_update_bill_details",
       "confidence_score": 1.0
     },
     {
@@ -2494,9 +2674,9 @@
       "source_file": "backend\\main.py",
       "source_location": "L677",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_main_rationale_677",
-      "target": "backend_main_update_bill_details",
-      "confidence_score": 1.0
+      "target": "backend_main_update_bill_details"
     },
     {
       "relation": "calls",
@@ -2537,9 +2717,9 @@
       "source_file": "backend\\printer.py",
       "source_location": "L11",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_printer_py",
-      "target": "backend_printer_format_thermal_receipt",
-      "confidence_score": 1.0
+      "target": "backend_printer_format_thermal_receipt"
     },
     {
       "relation": "contains",
@@ -2547,9 +2727,9 @@
       "source_file": "backend\\printer.py",
       "source_location": "L91",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_printer_py",
-      "target": "backend_printer_list_windows_printers",
-      "confidence_score": 1.0
+      "target": "backend_printer_list_windows_printers"
     },
     {
       "relation": "contains",
@@ -2557,9 +2737,9 @@
       "source_file": "backend\\printer.py",
       "source_location": "L109",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_printer_py",
-      "target": "backend_printer_send_to_windows_printer",
-      "confidence_score": 1.0
+      "target": "backend_printer_send_to_windows_printer"
     },
     {
       "relation": "rationale_for",
@@ -2567,9 +2747,9 @@
       "source_file": "backend\\printer.py",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_printer_rationale_1",
-      "target": "backend_printer_py",
-      "confidence_score": 1.0
+      "target": "backend_printer_py"
     },
     {
       "relation": "rationale_for",
@@ -2577,8 +2757,18 @@
       "source_file": "backend\\printer.py",
       "source_location": "L12",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_printer_rationale_12",
-      "target": "backend_printer_format_thermal_receipt",
+      "target": "backend_printer_format_thermal_receipt"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "backend\\printer.py",
+      "source_location": "L93",
+      "weight": 1.0,
+      "source": "backend_printer_rationale_93",
+      "target": "backend_printer_list_windows_printers",
       "confidence_score": 1.0
     },
     {
@@ -2587,8 +2777,18 @@
       "source_file": "backend\\printer.py",
       "source_location": "L92",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_printer_rationale_92",
-      "target": "backend_printer_list_windows_printers",
+      "target": "backend_printer_list_windows_printers"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "backend\\printer.py",
+      "source_location": "L111",
+      "weight": 1.0,
+      "source": "backend_printer_rationale_111",
+      "target": "backend_printer_send_to_windows_printer",
       "confidence_score": 1.0
     },
     {
@@ -2597,9 +2797,9 @@
       "source_file": "backend\\printer.py",
       "source_location": "L110",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_printer_rationale_110",
-      "target": "backend_printer_send_to_windows_printer",
-      "confidence_score": 1.0
+      "target": "backend_printer_send_to_windows_printer"
     },
     {
       "relation": "contains",
@@ -2607,9 +2807,9 @@
       "source_file": "backend\\search.py",
       "source_location": "L13",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_search_py",
-      "target": "backend_search_initials",
-      "confidence_score": 1.0
+      "target": "backend_search_initials"
     },
     {
       "relation": "contains",
@@ -2617,9 +2817,9 @@
       "source_file": "backend\\search.py",
       "source_location": "L17",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_search_py",
-      "target": "backend_search_is_subsequence",
-      "confidence_score": 1.0
+      "target": "backend_search_is_subsequence"
     },
     {
       "relation": "contains",
@@ -2627,9 +2827,9 @@
       "source_file": "backend\\search.py",
       "source_location": "L22",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_search_py",
-      "target": "backend_search_score_menu_item",
-      "confidence_score": 1.0
+      "target": "backend_search_score_menu_item"
     },
     {
       "relation": "contains",
@@ -2637,9 +2837,9 @@
       "source_file": "backend\\search.py",
       "source_location": "L81",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_search_py",
-      "target": "backend_search_search_menu_items",
-      "confidence_score": 1.0
+      "target": "backend_search_search_menu_items"
     },
     {
       "relation": "rationale_for",
@@ -2647,9 +2847,9 @@
       "source_file": "backend\\search.py",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_search_rationale_1",
-      "target": "backend_search_py",
-      "confidence_score": 1.0
+      "target": "backend_search_py"
     },
     {
       "relation": "calls",
@@ -2658,9 +2858,9 @@
       "source_file": "backend\\search.py",
       "source_location": "L33",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_search_score_menu_item",
-      "target": "backend_search_initials",
-      "confidence_score": 1.0
+      "target": "backend_search_initials"
     },
     {
       "relation": "calls",
@@ -2669,9 +2869,9 @@
       "source_file": "backend\\search.py",
       "source_location": "L75",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_search_score_menu_item",
-      "target": "backend_search_is_subsequence",
-      "confidence_score": 1.0
+      "target": "backend_search_is_subsequence"
     },
     {
       "relation": "calls",
@@ -2680,9 +2880,9 @@
       "source_file": "backend\\search.py",
       "source_location": "L96",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_search_search_menu_items",
-      "target": "backend_search_score_menu_item",
-      "confidence_score": 1.0
+      "target": "backend_search_score_menu_item"
     },
     {
       "relation": "rationale_for",
@@ -2690,9 +2890,9 @@
       "source_file": "backend\\search.py",
       "source_location": "L23",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "backend_search_rationale_23",
-      "target": "backend_search_score_menu_item",
-      "confidence_score": 1.0
+      "target": "backend_search_score_menu_item"
     },
     {
       "relation": "contains",
@@ -2700,9 +2900,9 @@
       "source_file": "static\\app.js",
       "source_location": "L14",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app",
-      "confidence_score": 1.0
+      "target": "static_app"
     },
     {
       "relation": "contains",
@@ -2710,9 +2910,9 @@
       "source_file": "static\\app.js",
       "source_location": "L16",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_toast",
-      "confidence_score": 1.0
+      "target": "static_app_toast"
     },
     {
       "relation": "contains",
@@ -2720,9 +2920,9 @@
       "source_file": "static\\app.js",
       "source_location": "L24",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_api",
-      "confidence_score": 1.0
+      "target": "static_app_api"
     },
     {
       "relation": "contains",
@@ -2730,9 +2930,9 @@
       "source_file": "static\\app.js",
       "source_location": "L36",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_money",
-      "confidence_score": 1.0
+      "target": "static_app_money"
     },
     {
       "relation": "contains",
@@ -2741,8 +2941,28 @@
       "source_location": "L44",
       "weight": 1.0,
       "source": "static_app_js",
-      "target": "static_app_initapp",
+      "target": "static_app_scoreitemlocal",
       "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L68",
+      "weight": 1.0,
+      "source": "static_app_js",
+      "target": "static_app_runpossearchlocal",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L44",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_js",
+      "target": "static_app_initapp"
     },
     {
       "relation": "contains",
@@ -2750,9 +2970,9 @@
       "source_file": "static\\app.js",
       "source_location": "L59",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_setupnavigation",
-      "confidence_score": 1.0
+      "target": "static_app_setupnavigation"
     },
     {
       "relation": "contains",
@@ -2760,9 +2980,9 @@
       "source_file": "static\\app.js",
       "source_location": "L89",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_loadsettings",
-      "confidence_score": 1.0
+      "target": "static_app_loadsettings"
     },
     {
       "relation": "contains",
@@ -2770,9 +2990,9 @@
       "source_file": "static\\app.js",
       "source_location": "L114",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_loadmenu",
-      "confidence_score": 1.0
+      "target": "static_app_loadmenu"
     },
     {
       "relation": "contains",
@@ -2780,9 +3000,9 @@
       "source_file": "static\\app.js",
       "source_location": "L122",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_loadstaff",
-      "confidence_score": 1.0
+      "target": "static_app_loadstaff"
     },
     {
       "relation": "contains",
@@ -2790,9 +3010,9 @@
       "source_file": "static\\app.js",
       "source_location": "L128",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_loadtables",
-      "confidence_score": 1.0
+      "target": "static_app_loadtables"
     },
     {
       "relation": "contains",
@@ -2800,19 +3020,9 @@
       "source_file": "static\\app.js",
       "source_location": "L134",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_loadoffers",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L140",
-      "weight": 1.0,
-      "source": "static_app_js",
-      "target": "static_app_loadpurchases",
-      "confidence_score": 1.0
+      "target": "static_app_loadoffers"
     },
     {
       "relation": "contains",
@@ -2820,9 +3030,9 @@
       "source_file": "static\\app.js",
       "source_location": "L158",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_rendertablesstrip",
-      "confidence_score": 1.0
+      "target": "static_app_rendertablesstrip"
     },
     {
       "relation": "contains",
@@ -2830,9 +3040,9 @@
       "source_file": "static\\app.js",
       "source_location": "L176",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_opentablebill",
-      "confidence_score": 1.0
+      "target": "static_app_opentablebill"
     },
     {
       "relation": "contains",
@@ -2840,19 +3050,9 @@
       "source_file": "static\\app.js",
       "source_location": "L186",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_rendercategorypills",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L203",
-      "weight": 1.0,
-      "source": "static_app_js",
-      "target": "static_app_runpossearch",
-      "confidence_score": 1.0
+      "target": "static_app_rendercategorypills"
     },
     {
       "relation": "contains",
@@ -2860,9 +3060,9 @@
       "source_file": "static\\app.js",
       "source_location": "L215",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_renderposmenugrid",
-      "confidence_score": 1.0
+      "target": "static_app_renderposmenugrid"
     },
     {
       "relation": "contains",
@@ -2870,9 +3070,9 @@
       "source_file": "static\\app.js",
       "source_location": "L243",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_additemtoactivebill",
-      "confidence_score": 1.0
+      "target": "static_app_additemtoactivebill"
     },
     {
       "relation": "contains",
@@ -2880,9 +3080,9 @@
       "source_file": "static\\app.js",
       "source_location": "L259",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_populatebillstaffselect",
-      "confidence_score": 1.0
+      "target": "static_app_populatebillstaffselect"
     },
     {
       "relation": "contains",
@@ -2890,9 +3090,9 @@
       "source_file": "static\\app.js",
       "source_location": "L265",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_populatebillofferselect",
-      "confidence_score": 1.0
+      "target": "static_app_populatebillofferselect"
     },
     {
       "relation": "contains",
@@ -2900,9 +3100,9 @@
       "source_file": "static\\app.js",
       "source_location": "L277",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_renderactivebill",
-      "confidence_score": 1.0
+      "target": "static_app_renderactivebill"
     },
     {
       "relation": "contains",
@@ -2910,9 +3110,9 @@
       "source_file": "static\\app.js",
       "source_location": "L355",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_setupposevents",
-      "confidence_score": 1.0
+      "target": "static_app_setupposevents"
     },
     {
       "relation": "contains",
@@ -2920,9 +3120,9 @@
       "source_file": "static\\app.js",
       "source_location": "L496",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_openrecentbillsmodal",
-      "confidence_score": 1.0
+      "target": "static_app_openrecentbillsmodal"
     },
     {
       "relation": "contains",
@@ -2930,19 +3130,9 @@
       "source_file": "static\\app.js",
       "source_location": "L532",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_rendermenutable",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L570",
-      "weight": 1.0,
-      "source": "static_app_js",
-      "target": "static_app_populateinventoryitemselect",
-      "confidence_score": 1.0
+      "target": "static_app_rendermenutable"
     },
     {
       "relation": "contains",
@@ -2950,9 +3140,9 @@
       "source_file": "static\\app.js",
       "source_location": "L576",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_renderstafftable",
-      "confidence_score": 1.0
+      "target": "static_app_renderstafftable"
     },
     {
       "relation": "contains",
@@ -2960,9 +3150,9 @@
       "source_file": "static\\app.js",
       "source_location": "L589",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_rendertablesmanage",
-      "confidence_score": 1.0
+      "target": "static_app_rendertablesmanage"
     },
     {
       "relation": "contains",
@@ -2970,9 +3160,9 @@
       "source_file": "static\\app.js",
       "source_location": "L624",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_renderofferstable",
-      "confidence_score": 1.0
+      "target": "static_app_renderofferstable"
     },
     {
       "relation": "contains",
@@ -2980,9 +3170,9 @@
       "source_file": "static\\app.js",
       "source_location": "L653",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_loaddailyreport",
-      "confidence_score": 1.0
+      "target": "static_app_loaddailyreport"
     },
     {
       "relation": "contains",
@@ -2990,9 +3180,9 @@
       "source_file": "static\\app.js",
       "source_location": "L673",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_loadmonthlyreport",
-      "confidence_score": 1.0
+      "target": "static_app_loadmonthlyreport"
     },
     {
       "relation": "contains",
@@ -3000,9 +3190,39 @@
       "source_file": "static\\app.js",
       "source_location": "L691",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_js",
-      "target": "static_app_setupmanagementevents",
-      "confidence_score": 1.0
+      "target": "static_app_setupmanagementevents"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L140",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_js",
+      "target": "static_app_loadpurchases"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L203",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_js",
+      "target": "static_app_runpossearch"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L570",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_js",
+      "target": "static_app_populateinventoryitemselect"
     },
     {
       "relation": "calls",
@@ -3011,7 +3231,18 @@
       "source_file": "static\\app.js",
       "source_location": "L17",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_toast",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L69",
+      "weight": 1.0,
+      "source": "static_app_runpossearchlocal",
       "target": "static_app",
       "confidence_score": 1.0
     },
@@ -3022,8 +3253,415 @@
       "source_file": "static\\app.js",
       "source_location": "L46",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_initapp",
-      "target": "static_app",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L80",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_setupnavigation",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L91",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_loadsettings",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L159",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_rendertablesstrip",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L183",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_opentablebill",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L188",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_rendercategorypills",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L216",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_renderposmenugrid",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L260",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_populatebillstaffselect",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L267",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_populatebillofferselect",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L280",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_renderactivebill",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L356",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_setupposevents",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L498",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_openrecentbillsmodal",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L533",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_rendermenutable",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L577",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_renderstafftable",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L590",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_rendertablesmanage",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L625",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_renderofferstable",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L654",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_loaddailyreport",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L674",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_loadmonthlyreport",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L692",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_setupmanagementevents",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L142",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_loadpurchases",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L204",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_runpossearch",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L571",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_populateinventoryitemselect",
+      "target": "static_app"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L90",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_loadsettings",
+      "target": "static_app_api"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L115",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_loadmenu",
+      "target": "static_app_api"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L123",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_loadstaff",
+      "target": "static_app_api"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L129",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_loadtables",
+      "target": "static_app_api"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L135",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_loadoffers",
+      "target": "static_app_api"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L177",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_opentablebill",
+      "target": "static_app_api"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L246",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_additemtoactivebill",
+      "target": "static_app_api"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L497",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_openrecentbillsmodal",
+      "target": "static_app_api"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L655",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_loaddailyreport",
+      "target": "static_app_api"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L675",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_loadmonthlyreport",
+      "target": "static_app_api"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L141",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_loadpurchases",
+      "target": "static_app_api"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L210",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_runpossearch",
+      "target": "static_app_api"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L338",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_renderactivebill",
+      "target": "static_app_money"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L659",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_loaddailyreport",
+      "target": "static_app_money"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L678",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_loadmonthlyreport",
+      "target": "static_app_money"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L74",
+      "weight": 1.0,
+      "source": "static_app_runpossearchlocal",
+      "target": "static_app_scoreitemlocal",
       "confidence_score": 1.0
     },
     {
@@ -3033,8 +3671,8 @@
       "source_file": "static\\app.js",
       "source_location": "L80",
       "weight": 1.0,
-      "source": "static_app_setupnavigation",
-      "target": "static_app",
+      "source": "static_app_runpossearchlocal",
+      "target": "static_app_renderposmenugrid",
       "confidence_score": 1.0
     },
     {
@@ -3042,384 +3680,10 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "static\\app.js",
-      "source_location": "L91",
-      "weight": 1.0,
-      "source": "static_app_loadsettings",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L142",
-      "weight": 1.0,
-      "source": "static_app_loadpurchases",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L159",
-      "weight": 1.0,
-      "source": "static_app_rendertablesstrip",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L183",
-      "weight": 1.0,
-      "source": "static_app_opentablebill",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L188",
-      "weight": 1.0,
-      "source": "static_app_rendercategorypills",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L204",
-      "weight": 1.0,
-      "source": "static_app_runpossearch",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L216",
-      "weight": 1.0,
-      "source": "static_app_renderposmenugrid",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L260",
-      "weight": 1.0,
-      "source": "static_app_populatebillstaffselect",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L267",
-      "weight": 1.0,
-      "source": "static_app_populatebillofferselect",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L280",
-      "weight": 1.0,
-      "source": "static_app_renderactivebill",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L356",
-      "weight": 1.0,
-      "source": "static_app_setupposevents",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L498",
-      "weight": 1.0,
-      "source": "static_app_openrecentbillsmodal",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L533",
-      "weight": 1.0,
-      "source": "static_app_rendermenutable",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L571",
-      "weight": 1.0,
-      "source": "static_app_populateinventoryitemselect",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L577",
-      "weight": 1.0,
-      "source": "static_app_renderstafftable",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L590",
-      "weight": 1.0,
-      "source": "static_app_rendertablesmanage",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L625",
-      "weight": 1.0,
-      "source": "static_app_renderofferstable",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L654",
-      "weight": 1.0,
-      "source": "static_app_loaddailyreport",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L674",
-      "weight": 1.0,
-      "source": "static_app_loadmonthlyreport",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L692",
-      "weight": 1.0,
-      "source": "static_app_setupmanagementevents",
-      "target": "static_app",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L90",
-      "weight": 1.0,
-      "source": "static_app_loadsettings",
-      "target": "static_app_api",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L115",
+      "source_location": "L152",
       "weight": 1.0,
       "source": "static_app_loadmenu",
-      "target": "static_app_api",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L123",
-      "weight": 1.0,
-      "source": "static_app_loadstaff",
-      "target": "static_app_api",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L129",
-      "weight": 1.0,
-      "source": "static_app_loadtables",
-      "target": "static_app_api",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L135",
-      "weight": 1.0,
-      "source": "static_app_loadoffers",
-      "target": "static_app_api",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L141",
-      "weight": 1.0,
-      "source": "static_app_loadpurchases",
-      "target": "static_app_api",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L177",
-      "weight": 1.0,
-      "source": "static_app_opentablebill",
-      "target": "static_app_api",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L210",
-      "weight": 1.0,
-      "source": "static_app_runpossearch",
-      "target": "static_app_api",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L246",
-      "weight": 1.0,
-      "source": "static_app_additemtoactivebill",
-      "target": "static_app_api",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L497",
-      "weight": 1.0,
-      "source": "static_app_openrecentbillsmodal",
-      "target": "static_app_api",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L655",
-      "weight": 1.0,
-      "source": "static_app_loaddailyreport",
-      "target": "static_app_api",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L675",
-      "weight": 1.0,
-      "source": "static_app_loadmonthlyreport",
-      "target": "static_app_api",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L338",
-      "weight": 1.0,
-      "source": "static_app_renderactivebill",
-      "target": "static_app_money",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L659",
-      "weight": 1.0,
-      "source": "static_app_loaddailyreport",
-      "target": "static_app_money",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L678",
-      "weight": 1.0,
-      "source": "static_app_loadmonthlyreport",
-      "target": "static_app_money",
+      "target": "static_app_runpossearchlocal",
       "confidence_score": 1.0
     },
     {
@@ -3429,9 +3693,9 @@
       "source_file": "static\\app.js",
       "source_location": "L49",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_initapp",
-      "target": "static_app_setupnavigation",
-      "confidence_score": 1.0
+      "target": "static_app_setupnavigation"
     },
     {
       "relation": "calls",
@@ -3440,9 +3704,9 @@
       "source_file": "static\\app.js",
       "source_location": "L50",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_initapp",
-      "target": "static_app_setupposevents",
-      "confidence_score": 1.0
+      "target": "static_app_setupposevents"
     },
     {
       "relation": "calls",
@@ -3451,9 +3715,9 @@
       "source_file": "static\\app.js",
       "source_location": "L51",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_initapp",
-      "target": "static_app_setupmanagementevents",
-      "confidence_score": 1.0
+      "target": "static_app_setupmanagementevents"
     },
     {
       "relation": "calls",
@@ -3462,9 +3726,9 @@
       "source_file": "static\\app.js",
       "source_location": "L53",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_initapp",
-      "target": "static_app_loadsettings",
-      "confidence_score": 1.0
+      "target": "static_app_loadsettings"
     },
     {
       "relation": "calls",
@@ -3473,9 +3737,9 @@
       "source_file": "static\\app.js",
       "source_location": "L53",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_initapp",
-      "target": "static_app_loadstaff",
-      "confidence_score": 1.0
+      "target": "static_app_loadstaff"
     },
     {
       "relation": "calls",
@@ -3484,9 +3748,9 @@
       "source_file": "static\\app.js",
       "source_location": "L53",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_initapp",
-      "target": "static_app_loadtables",
-      "confidence_score": 1.0
+      "target": "static_app_loadtables"
     },
     {
       "relation": "calls",
@@ -3495,9 +3759,9 @@
       "source_file": "static\\app.js",
       "source_location": "L53",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_initapp",
-      "target": "static_app_loadoffers",
-      "confidence_score": 1.0
+      "target": "static_app_loadoffers"
     },
     {
       "relation": "calls",
@@ -3506,9 +3770,9 @@
       "source_file": "static\\app.js",
       "source_location": "L53",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_initapp",
-      "target": "static_app_loadmenu",
-      "confidence_score": 1.0
+      "target": "static_app_loadmenu"
     },
     {
       "relation": "calls",
@@ -3517,9 +3781,9 @@
       "source_file": "static\\app.js",
       "source_location": "L54",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_initapp",
-      "target": "static_app_loaddailyreport",
-      "confidence_score": 1.0
+      "target": "static_app_loaddailyreport"
     },
     {
       "relation": "calls",
@@ -3528,9 +3792,9 @@
       "source_file": "static\\app.js",
       "source_location": "L55",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_initapp",
-      "target": "static_app_loadmonthlyreport",
-      "confidence_score": 1.0
+      "target": "static_app_loadmonthlyreport"
     },
     {
       "relation": "calls",
@@ -3539,9 +3803,9 @@
       "source_file": "static\\app.js",
       "source_location": "L56",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_initapp",
-      "target": "static_app_loadpurchases",
-      "confidence_score": 1.0
+      "target": "static_app_loadpurchases"
     },
     {
       "relation": "calls",
@@ -3550,20 +3814,9 @@
       "source_file": "static\\app.js",
       "source_location": "L116",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_loadmenu",
-      "target": "static_app_rendercategorypills",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "static\\app.js",
-      "source_location": "L117",
-      "weight": 1.0,
-      "source": "static_app_loadmenu",
-      "target": "static_app_runpossearch",
-      "confidence_score": 1.0
+      "target": "static_app_rendercategorypills"
     },
     {
       "relation": "calls",
@@ -3572,9 +3825,20 @@
       "source_file": "static\\app.js",
       "source_location": "L118",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_loadmenu",
-      "target": "static_app_rendermenutable",
-      "confidence_score": 1.0
+      "target": "static_app_rendermenutable"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "static\\app.js",
+      "source_location": "L117",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "static_app_loadmenu",
+      "target": "static_app_runpossearch"
     },
     {
       "relation": "calls",
@@ -3583,9 +3847,9 @@
       "source_file": "static\\app.js",
       "source_location": "L119",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_loadmenu",
-      "target": "static_app_populateinventoryitemselect",
-      "confidence_score": 1.0
+      "target": "static_app_populateinventoryitemselect"
     },
     {
       "relation": "calls",
@@ -3594,9 +3858,9 @@
       "source_file": "static\\app.js",
       "source_location": "L256",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_additemtoactivebill",
-      "target": "static_app_loadmenu",
-      "confidence_score": 1.0
+      "target": "static_app_loadmenu"
     },
     {
       "relation": "calls",
@@ -3605,9 +3869,9 @@
       "source_file": "static\\app.js",
       "source_location": "L124",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_loadstaff",
-      "target": "static_app_renderstafftable",
-      "confidence_score": 1.0
+      "target": "static_app_renderstafftable"
     },
     {
       "relation": "calls",
@@ -3616,9 +3880,9 @@
       "source_file": "static\\app.js",
       "source_location": "L125",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_loadstaff",
-      "target": "static_app_populatebillstaffselect",
-      "confidence_score": 1.0
+      "target": "static_app_populatebillstaffselect"
     },
     {
       "relation": "calls",
@@ -3627,9 +3891,9 @@
       "source_file": "static\\app.js",
       "source_location": "L130",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_loadtables",
-      "target": "static_app_rendertablesstrip",
-      "confidence_score": 1.0
+      "target": "static_app_rendertablesstrip"
     },
     {
       "relation": "calls",
@@ -3638,9 +3902,9 @@
       "source_file": "static\\app.js",
       "source_location": "L131",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_loadtables",
-      "target": "static_app_rendertablesmanage",
-      "confidence_score": 1.0
+      "target": "static_app_rendertablesmanage"
     },
     {
       "relation": "calls",
@@ -3649,9 +3913,9 @@
       "source_file": "static\\app.js",
       "source_location": "L181",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_opentablebill",
-      "target": "static_app_loadtables",
-      "confidence_score": 1.0
+      "target": "static_app_loadtables"
     },
     {
       "relation": "calls",
@@ -3660,9 +3924,9 @@
       "source_file": "static\\app.js",
       "source_location": "L256",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_additemtoactivebill",
-      "target": "static_app_loadtables",
-      "confidence_score": 1.0
+      "target": "static_app_loadtables"
     },
     {
       "relation": "calls",
@@ -3671,9 +3935,9 @@
       "source_file": "static\\app.js",
       "source_location": "L136",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_loadoffers",
-      "target": "static_app_renderofferstable",
-      "confidence_score": 1.0
+      "target": "static_app_renderofferstable"
     },
     {
       "relation": "calls",
@@ -3682,9 +3946,9 @@
       "source_file": "static\\app.js",
       "source_location": "L137",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_loadoffers",
-      "target": "static_app_populatebillofferselect",
-      "confidence_score": 1.0
+      "target": "static_app_populatebillofferselect"
     },
     {
       "relation": "calls",
@@ -3693,9 +3957,9 @@
       "source_file": "static\\app.js",
       "source_location": "L182",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_opentablebill",
-      "target": "static_app_renderactivebill",
-      "confidence_score": 1.0
+      "target": "static_app_renderactivebill"
     },
     {
       "relation": "calls",
@@ -3704,9 +3968,9 @@
       "source_file": "static\\app.js",
       "source_location": "L212",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_runpossearch",
-      "target": "static_app_renderposmenugrid",
-      "confidence_score": 1.0
+      "target": "static_app_renderposmenugrid"
     },
     {
       "relation": "calls",
@@ -3715,9 +3979,9 @@
       "source_file": "static\\app.js",
       "source_location": "L255",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "static_app_additemtoactivebill",
-      "target": "static_app_renderactivebill",
-      "confidence_score": 1.0
+      "target": "static_app_renderactivebill"
     },
     {
       "relation": "contains",
@@ -3725,9 +3989,9 @@
       "source_file": "tests\\test_pos_core.py",
       "source_location": "L16",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "tests_test_pos_core_py",
-      "target": "tests_test_pos_core_client",
-      "confidence_score": 1.0
+      "target": "tests_test_pos_core_client"
     },
     {
       "relation": "contains",
@@ -3736,27 +4000,27 @@
       "source_location": "L25",
       "weight": 1.0,
       "source": "tests_test_pos_core_py",
-      "target": "tests_test_pos_core_test_smart_search_cheese_balls_ranks_first",
+      "target": "tests_test_pos_core_test_demo_seed_has_5_food_and_5_drinks_and_smart_search",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests\\test_pos_core.py",
-      "source_location": "L39",
+      "source_location": "L37",
       "weight": 1.0,
       "source": "tests_test_pos_core_py",
-      "target": "tests_test_pos_core_test_billing_discount_reprint_and_settle",
+      "target": "tests_test_pos_core_test_30ml_60ml_custom_discount_extra_charge_reprint_and_settle",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests\\test_pos_core.py",
-      "source_location": "L90",
+      "source_location": "L85",
       "weight": 1.0,
       "source": "tests_test_pos_core_py",
-      "target": "tests_test_pos_core_test_gst_rate_change_and_monthly_pnl",
+      "target": "tests_test_pos_core_test_staff_add_and_dismiss",
       "confidence_score": 1.0
     },
     {
@@ -3765,9 +4029,39 @@
       "source_file": "tests\\test_pos_core.py",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "tests_test_pos_core_rationale_1",
-      "target": "tests_test_pos_core_py",
-      "confidence_score": 1.0
+      "target": "tests_test_pos_core_py"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests\\test_pos_core.py",
+      "source_location": "L25",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "tests_test_pos_core_py",
+      "target": "tests_test_pos_core_test_smart_search_cheese_balls_ranks_first"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests\\test_pos_core.py",
+      "source_location": "L39",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "tests_test_pos_core_py",
+      "target": "tests_test_pos_core_test_billing_discount_reprint_and_settle"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests\\test_pos_core.py",
+      "source_location": "L90",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "tests_test_pos_core_py",
+      "target": "tests_test_pos_core_test_gst_rate_change_and_monthly_pnl"
     }
   ],
   "hyperedges": []
