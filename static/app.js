@@ -1,3 +1,5 @@
+const LOCAL_BILLS_KEY = "copperbar_open_bills_v1";
+
 const state = {
   menu: [],
   posMenu: [],
@@ -6,10 +8,33 @@ const state = {
   offers: [],
   settings: {},
   activeBill: null,
+  localBills: JSON.parse(localStorage.getItem(LOCAL_BILLS_KEY) || "{}"),
   selectedType: "ALL",
   selectedCategory: "ALL",
   kbIndex: -1, // Only highlight when actively navigating search via keyboard
 };
+
+function saveLocalBill(bill) {
+  if (!bill) return;
+  const key = bill.table_id ? `tbl_${bill.table_id}` : `bill_${bill.id}`;
+  if (bill.status === "PAID" || bill.status === "CANCELLED") {
+    delete state.localBills[key];
+  } else {
+    state.localBills[key] = bill;
+  }
+  try {
+    localStorage.setItem(LOCAL_BILLS_KEY, JSON.stringify(state.localBills));
+  } catch (_) {}
+}
+
+function clearLocalBill(bill) {
+  if (!bill) return;
+  const key = bill.table_id ? `tbl_${bill.table_id}` : `bill_${bill.id}`;
+  delete state.localBills[key];
+  try {
+    localStorage.setItem(LOCAL_BILLS_KEY, JSON.stringify(state.localBills));
+  } catch (_) {}
+}
 
 let billSyncQueue = Promise.resolve();
 const $ = (id) => document.getElementById(id);
@@ -171,6 +196,16 @@ async function loadStaff() {
 
 async function loadTables() {
   state.tables = await api("/api/tables");
+  // Merge locally persisted open bills so serverless cold starts never hide an open table's total
+  for (const t of state.tables) {
+    const cached = state.localBills[`tbl_${t.id}`];
+    if (cached && (!t.active_bill_total || (cached.items && cached.items.length > 0))) {
+      t.active_bill_total = cached.grand_total;
+      t.staff_name = cached.staff_name || t.staff_name;
+      t.effective_staff_id = cached.staff_id || t.effective_staff_id;
+      t.status = cached.status === "PRINTED" ? "BILLED" : "OCCUPIED";
+    }
+  }
   renderTablesStrip();
   renderTablesManage();
 }
@@ -281,10 +316,39 @@ function renderTablesStrip() {
 async function openTableBill(tableId) {
   // Flush any pending item additions/edits on the current table before switching!
   await billSyncQueue;
-  state.activeBill = await api("/api/bills", {
+  const cached = state.localBills[`tbl_${tableId}`];
+  let serverBill = await api("/api/bills", {
     method: "POST",
     body: JSON.stringify({ table_id: tableId }),
   });
+
+  // If serverless container reset (returned empty bill) while localBills has items, restore them cleanly!
+  if (cached && cached.items && cached.items.length > 0 && (!serverBill.items || serverBill.items.length === 0)) {
+    for (const it of cached.items) {
+      const sizeMl = it.size_label === "60ml" ? 60 : (it.size_label === "30ml" ? 30 : null);
+      serverBill = await api(`/api/bills/${serverBill.id}/items`, {
+        method: "POST",
+        body: JSON.stringify({ menu_item_id: it.menu_item_id, qty: it.qty, size_ml: sizeMl }),
+      });
+    }
+    if (cached.staff_id || cached.discount_value || cached.extra_charge_amount || cached.offer_id) {
+      serverBill = await api(`/api/bills/${serverBill.id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          staff_id: cached.staff_id || undefined,
+          offer_id: cached.offer_id || undefined,
+          discount_label: cached.discount_label || "",
+          discount_type: cached.discount_type || "PERCENT",
+          discount_value: cached.discount_value || 0,
+          extra_charge_label: cached.extra_charge_label || "",
+          extra_charge_amount: cached.extra_charge_amount || 0,
+        }),
+      });
+    }
+  }
+
+  state.activeBill = serverBill;
+  saveLocalBill(state.activeBill);
   await loadTables();
   renderStaffStatusBar();
   populateBillStaffSelect();
@@ -432,6 +496,7 @@ function populateBillOfferSelect() {
 
 function renderActiveBill() {
   const b = state.activeBill;
+  if (b) saveLocalBill(b);
   if (!b) {
     $("activeBillNumber").textContent = "Select a Table";
     $("activeBillMeta").textContent = "Click any table or Walk-In to start billing";
@@ -758,6 +823,7 @@ function setupPosEvents() {
       method: "POST",
       body: JSON.stringify({ payment_mode: mode }),
     });
+    clearLocalBill(state.activeBill);
     toast(`Bill ${state.activeBill.bill_number} settled (${mode})`);
     state.activeBill = null;
     renderActiveBill();
@@ -768,6 +834,7 @@ function setupPosEvents() {
     if (!state.activeBill) return;
     if (!confirm(`Void bill ${state.activeBill.bill_number}?`)) return;
     await api(`/api/bills/${state.activeBill.id}/cancel`, { method: "POST" });
+    clearLocalBill(state.activeBill);
     toast("Bill voided");
     state.activeBill = null;
     renderActiveBill();

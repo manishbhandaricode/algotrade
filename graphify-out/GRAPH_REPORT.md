@@ -1,11 +1,11 @@
 # Graph Report - algotrade  (2026-12-29)
 
 ## Corpus Check
-- 9 files · ~12,511 words
+- 9 files · ~12,696 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 156 nodes · 312 edges · 15 communities detected
+- 158 nodes · 314 edges · 15 communities detected
 - Extraction: 81% EXTRACTED · 19% INFERRED · 0% AMBIGUOUS · INFERRED: 59 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
@@ -57,32 +57,32 @@ Cohesion: 0.12
 Nodes (29): get_connection(), cancel_bill(), clear_all_tables(), create_expense(), create_menu_item(), create_offer(), create_staff(), create_table() (+21 more)
 
 ### Community 1 - "Community 1"
-Cohesion: 0.1
-Nodes (13): _ensure_migrations(), get_db_path(), init_db(), SQLite database setup, schema, and 5+5 demo seed data for the offline Bar & Rest, Safely add new columns if upgrading an existing local DB., Safely add new columns if upgrading an existing local DB., Safely add new columns if upgrading an existing local DB., _seed_initial_data() (+5 more)
+Cohesion: 0.13
+Nodes (21): generate_bill_number(), get_bill_detail(), get_settings_dict(), Billing calculation engine: GST/VAT split, weekly offers, custom discounts, extr, Recalculate all line items, offer discounts, custom discounts, extra charges, GS, recalculate_bill(), resolve_item_tax_rate(), add_bill_item() (+13 more)
 
 ### Community 2 - "Community 2"
 Cohesion: 0.13
 Nodes (15): BillCreate, BillItemAdd, BillSettle, BillUpdate, ExpenseCreate, MenuItemCreate, MenuItemUpdate, OfferCreate (+7 more)
 
 ### Community 3 - "Community 3"
-Cohesion: 0.3
-Nodes (11): generate_bill_number(), get_bill_detail(), get_settings_dict(), Billing calculation engine: GST/VAT split, weekly offers, custom discounts, extr, Recalculate all line items, offer discounts, custom discounts, extra charges, GS, recalculate_bill(), resolve_item_tax_rate(), add_bill_item() (+3 more)
+Cohesion: 0.18
+Nodes (13): _ensure_migrations(), get_db_path(), init_db(), SQLite database setup, schema, and 5+5 demo seed data for the offline Bar & Rest, Safely add new columns if upgrading an existing local DB., Safely add new columns if upgrading an existing local DB., Safely add new columns if upgrading an existing local DB., Safely add new columns if upgrading an existing local DB. (+5 more)
 
 ### Community 4 - "Community 4"
-Cohesion: 0.32
-Nodes (12): $(), initApp(), loadDailyReport(), loadMonthlyReport(), loadPurchases(), loadSettings(), money(), renderActiveBill() (+4 more)
+Cohesion: 0.29
+Nodes (11): $(), loadMenu(), openStaffDetailsModal(), populateInventoryItemSelect(), renderCategoryPills(), renderMenuTable(), renderPosMenuGrid(), runPosSearch() (+3 more)
 
 ### Community 5 - "Community 5"
 Cohesion: 0.18
-Nodes (10): get_printers(), format_thermal_receipt(), list_windows_printers(), Thermal receipt formatter (80mm / 58mm) and Windows local printer bridge., Send formatted receipt directly to the configured Windows billing printer., Send formatted receipt directly to the configured Windows billing printer., Format a clean 42-column (80mm) or 32-column (58mm) thermal bill., Return locally installed Windows printers (safe fallback if none/sandboxed). (+2 more)
+Nodes (1): Automated tests for CopperBar Offline POS.
 
 ### Community 6 - "Community 6"
-Cohesion: 0.33
-Nodes (10): loadMenu(), openStaffDetailsModal(), populateInventoryItemSelect(), renderCategoryPills(), renderMenuTable(), renderPosMenuGrid(), runPosSearch(), runPosSearchLocal() (+2 more)
+Cohesion: 0.38
+Nodes (9): initApp(), loadOffers(), loadSettings(), populateBillOfferSelect(), renderOffersTable(), setupManagementEvents(), setupNavigation(), setupPosEvents() (+1 more)
 
 ### Community 7 - "Community 7"
-Cohesion: 0.29
-Nodes (8): addItemToActiveBill(), enqueueBillSync(), loadTables(), recalculateBillLocally(), renderStaffStatusBar(), renderTablesManage(), renderTablesStrip(), syncTableCardLocally()
+Cohesion: 0.27
+Nodes (10): addItemToActiveBill(), enqueueBillSync(), loadTables(), openTableBill(), recalculateBillLocally(), renderActiveBill(), renderStaffStatusBar(), renderTablesManage() (+2 more)
 
 ### Community 8 - "Community 8"
 Cohesion: 0.43
@@ -94,7 +94,7 @@ Nodes (6): Update discount (% or ₹), weekly offer, staff, or payment mode on a
 
 ### Community 10 - "Community 10"
 Cohesion: 0.4
-Nodes (6): api(), loadStaff(), openRecentBillsModal(), openTableBill(), populateBillStaffSelect(), renderStaffTable()
+Nodes (6): api(), loadDailyReport(), loadMonthlyReport(), loadPurchases(), money(), openRecentBillsModal()
 
 ### Community 11 - "Community 11"
 Cohesion: 0.4
@@ -106,15 +106,17 @@ Nodes (3): BillItemUpdate, remove_bill_item(), update_bill_item()
 
 ### Community 13 - "Community 13"
 Cohesion: 0.67
-Nodes (3): loadOffers(), populateBillOfferSelect(), renderOffersTable()
+Nodes (3): loadStaff(), populateBillStaffSelect(), renderStaffTable()
 
 ### Community 14 - "Community 14"
 Cohesion: 1.0
 Nodes (1): Vercel serverless entrypoint for CopperBar POS FastAPI app.
 
 ## Knowledge Gaps
-- **26 isolated node(s):** `Vercel serverless entrypoint for CopperBar POS FastAPI app.`, `Billing calculation engine: GST/VAT split, weekly offers, custom discounts, extr`, `Recalculate all line items, offer discounts, custom discounts, extra charges, GS`, `SQLite database setup, schema, and 5+5 demo seed data for the offline Bar & Rest`, `Safely add new columns if upgrading an existing local DB.` (+21 more)
+- **27 isolated node(s):** `Vercel serverless entrypoint for CopperBar POS FastAPI app.`, `Billing calculation engine: GST/VAT split, weekly offers, custom discounts, extr`, `Recalculate all line items, offer discounts, custom discounts, extra charges, GS`, `SQLite database setup, schema, and 5+5 demo seed data for the offline Bar & Rest`, `Safely add new columns if upgrading an existing local DB.` (+22 more)
   These have ≤1 connection - possible missing edges or undocumented components.
+- **Thin community `Community 5`** (11 nodes): `test_pos_core.py`, `Automated tests for CopperBar Offline POS.`, `test_30ml_60ml_custom_discount_extra_charge_reprint_and_settle()`, `test_billing_discount_reprint_and_settle()`, `test_delete_tables_delete_offer_and_auto_gst_recalc()`, `test_demo_seed_has_5_food_and_5_drinks_and_smart_search()`, `test_gst_rate_change_and_monthly_pnl()`, `test_reassign_bill_staff_updates_table_and_occupied_status()`, `test_same_staff_multiple_tables_preserved_and_daily_staff_sales()`, `test_smart_search_cheese_balls_ranks_first()`, `test_staff_add_and_dismiss()`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
 - **Thin community `Community 14`** (2 nodes): `index.py`, `Vercel serverless entrypoint for CopperBar POS FastAPI app.`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
 
@@ -122,16 +124,16 @@ Nodes (1): Vercel serverless entrypoint for CopperBar POS FastAPI app.
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `get_connection()` connect `Community 0` to `Community 1`, `Community 3`, `Community 9`, `Community 11`, `Community 12`?**
-  _High betweenness centrality (0.187) - this node is a cross-community bridge._
-- **Why does `init_db()` connect `Community 1` to `Community 0`?**
-  _High betweenness centrality (0.119) - this node is a cross-community bridge._
+  _High betweenness centrality (0.193) - this node is a cross-community bridge._
+- **Why does `init_db()` connect `Community 3` to `Community 0`?**
+  _High betweenness centrality (0.130) - this node is a cross-community bridge._
+- **Why does `client()` connect `Community 3` to `Community 5`?**
+  _High betweenness centrality (0.093) - this node is a cross-community bridge._
 - **Are the 34 inferred relationships involving `get_connection()` (e.g. with `list_menu()` and `create_menu_item()`) actually correct?**
   _`get_connection()` has 34 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Vercel serverless entrypoint for CopperBar POS FastAPI app.`, `Billing calculation engine: GST/VAT split, weekly offers, custom discounts, extr`, `Recalculate all line items, offer discounts, custom discounts, extra charges, GS` to the rest of the system?**
-  _26 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _27 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.12 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
-  _Cohesion score 0.1 - nodes in this community are weakly interconnected._
-- **Should `Community 2` be split into smaller, more focused modules?**
   _Cohesion score 0.13 - nodes in this community are weakly interconnected._
