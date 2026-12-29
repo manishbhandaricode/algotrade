@@ -8,9 +8,10 @@ const state = {
   activeBill: null,
   selectedType: "ALL",
   selectedCategory: "ALL",
-  kbIndex: 0,
+  kbIndex: -1, // Only highlight when actively navigating search via keyboard
 };
 
+let billSyncQueue = Promise.resolve();
 const $ = (id) => document.getElementById(id);
 
 function toast(msg) {
@@ -18,7 +19,7 @@ function toast(msg) {
   el.textContent = msg;
   el.style.display = "block";
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => (el.style.display = "none"), 2400);
+  toast._t = setTimeout(() => (el.style.display = "none"), 2200);
 }
 
 async function api(url, opts = {}) {
@@ -33,13 +34,20 @@ async function api(url, opts = {}) {
   return res.json();
 }
 
+function enqueueBillSync(fn) {
+  billSyncQueue = billSyncQueue.then(fn).catch((err) => {
+    toast(err.message || "Sync error");
+  });
+  return billSyncQueue;
+}
+
 function money(val) {
   const cur = state.settings.currency || "₹";
   return `${cur}${Number(val || 0).toFixed(2)}`;
 }
 
 // ---------------------------------------------------------------------------
-// Zero-lag Client-Side Smart Search (Tuned for old PCs — no HTTP per keystroke)
+// Zero-lag Client-Side Smart Search (i3 / Pentium friendly)
 // ---------------------------------------------------------------------------
 function scoreItemLocal(item, query) {
   const q = query.trim().toLowerCase();
@@ -65,7 +73,7 @@ function scoreItemLocal(item, query) {
   return 0;
 }
 
-function runPosSearchLocal() {
+function runPosSearchLocal(fromTyping = false) {
   const q = $("posSearchInput").value.trim();
   const scored = [];
   for (const item of state.menu) {
@@ -76,7 +84,7 @@ function runPosSearchLocal() {
   }
   scored.sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name));
   state.posMenu = scored.map((p) => p[1]);
-  state.kbIndex = 0;
+  state.kbIndex = fromTyping && q && state.posMenu.length ? 0 : -1;
   renderPosMenuGrid();
 }
 
@@ -150,13 +158,14 @@ async function loadSettings() {
 async function loadMenu() {
   state.menu = await api("/api/menu");
   renderCategoryPills();
-  runPosSearchLocal();
+  runPosSearchLocal(false);
   renderMenuTable();
 }
 
 async function loadStaff() {
   state.staff = await api("/api/staff");
   renderStaffTable();
+  renderStaffStatusBar();
   populateBillStaffSelect();
 }
 
@@ -173,8 +182,88 @@ async function loadOffers() {
 }
 
 // ---------------------------------------------------------------------------
-// POS: Tables, Smart Search & Billing
+// Free (Left) vs Occupied (Right Corner) Staff Status Bar
 // ---------------------------------------------------------------------------
+function renderStaffStatusBar() {
+  // Compute occupied status live from active tables + backend occupied_tables
+  const busyMap = new Map();
+  for (const t of state.tables) {
+    if ((t.status === "OCCUPIED" || t.status === "BILLED") && t.effective_staff_id) {
+      const list = busyMap.get(t.effective_staff_id) || [];
+      list.push(t.name);
+      busyMap.set(t.effective_staff_id, list);
+    }
+  }
+  if (state.activeBill && (state.activeBill.status === "OPEN" || state.activeBill.status === "PRINTED") && state.activeBill.staff_id) {
+    const list = busyMap.get(state.activeBill.staff_id) || [];
+    if (!list.includes(state.activeBill.table_name)) list.push(state.activeBill.table_name);
+    busyMap.set(state.activeBill.staff_id, list);
+  }
+
+  const freeHtml = [];
+  const occHtml = [];
+  for (const s of state.staff) {
+    const tbls = busyMap.get(s.id);
+    if (tbls && tbls.length) {
+      occHtml.push(`<span class="staff-pill occ">${s.name} &bull; ${tbls.join(", ")}</span>`);
+    } else {
+      freeHtml.push(`<span class="staff-pill free">${s.name}</span>`);
+    }
+  }
+
+  $("freeStaffPills").innerHTML = freeHtml.length ? freeHtml.join("") : `<span class="muted">None</span>`;
+  $("occupiedStaffPills").innerHTML = occHtml.length ? occHtml.join("") : `<span class="muted">None</span>`;
+}
+
+// ---------------------------------------------------------------------------
+// POS: Tables, Smart Search & Optimistic Instant Billing
+// ---------------------------------------------------------------------------
+function syncTableCardLocally() {
+  if (!state.activeBill || !state.activeBill.table_id) return;
+  const tbl = state.tables.find((t) => t.id === state.activeBill.table_id);
+  if (!tbl) return;
+  tbl.active_bill_total = state.activeBill.grand_total;
+  tbl.staff_name = state.activeBill.staff_name || tbl.staff_name;
+  tbl.effective_staff_id = state.activeBill.staff_id || tbl.effective_staff_id;
+  if (state.activeBill.status === "OPEN") tbl.status = "OCCUPIED";
+  else if (state.activeBill.status === "PRINTED") tbl.status = "BILLED";
+  renderTablesStrip();
+  renderStaffStatusBar();
+}
+
+function recalculateBillLocally() {
+  const b = state.activeBill;
+  if (!b) return;
+  let subtotal = 0;
+  let foodTax = 0;
+  let liquorTax = 0;
+  for (const it of b.items) {
+    const lineSub = Math.round(Number(it.qty) * Number(it.unit_price) * 100) / 100;
+    it.line_subtotal = lineSub;
+    subtotal += lineSub;
+  }
+  b.subtotal = Math.round(subtotal * 100) / 100;
+  const afterOffer = Math.max(0, b.subtotal - Number(b.offer_discount || 0));
+  let manualDisc = 0;
+  if ((b.discount_type || "PERCENT") === "PERCENT") {
+    manualDisc = Math.round(afterOffer * (Math.min(100, Math.max(0, Number(b.discount_value || 0))) / 100) * 100) / 100;
+  } else {
+    manualDisc = Math.min(afterOffer, Math.max(0, Number(b.discount_value || 0)));
+  }
+  b.discount_amount = manualDisc;
+  const taxable = Math.max(0, afterOffer - manualDisc);
+  const ratio = b.subtotal > 0 ? taxable / b.subtotal : 1;
+  for (const it of b.items) {
+    const tx = Math.round(it.line_subtotal * ratio * (Number(it.tax_rate || 0) / 100) * 100) / 100;
+    if (it.item_type === "LIQUOR") liquorTax += tx;
+    else foodTax += tx;
+  }
+  b.food_tax_amount = Math.round(foodTax * 100) / 100;
+  b.liquor_tax_amount = Math.round(liquorTax * 100) / 100;
+  b.total_tax = Math.round((b.food_tax_amount + b.liquor_tax_amount) * 100) / 100;
+  b.grand_total = Math.round((taxable + b.total_tax + Number(b.service_charge_amount || 0) + Number(b.extra_charge_amount || 0)) * 100) / 100;
+}
+
 function renderTablesStrip() {
   $("tablesStrip").innerHTML = state.tables
     .map((t) => {
@@ -187,10 +276,6 @@ function renderTablesStrip() {
       </button>`;
     })
     .join("");
-
-  document.querySelectorAll(".table-card").forEach((card) => {
-    card.addEventListener("click", () => openTableBill(Number(card.dataset.tid)));
-  });
 }
 
 async function openTableBill(tableId) {
@@ -199,6 +284,8 @@ async function openTableBill(tableId) {
     body: JSON.stringify({ table_id: tableId }),
   });
   await loadTables();
+  renderStaffStatusBar();
+  populateBillStaffSelect();
   renderActiveBill();
   $("posSearchInput").focus();
 }
@@ -210,14 +297,6 @@ function renderCategoryPills() {
       (c) => `<button class="pill ${state.selectedCategory === c ? "active" : ""}" data-cat="${c}">${c}</button>`
     )
     .join("");
-
-  document.querySelectorAll("#categoryPills .pill").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.selectedCategory = btn.dataset.cat;
-      renderCategoryPills();
-      runPosSearchLocal();
-    });
-  });
 }
 
 function renderPosMenuGrid() {
@@ -241,8 +320,8 @@ function renderPosMenuGrid() {
             <div class="mc-cat">${m.category}</div>
           </div>
           <div class="peg-btns">
-            <button class="peg-btn" data-mid="${m.id}" data-ml="30">30ml<span>${p30}</span></button>
-            <button class="peg-btn" data-mid="${m.id}" data-ml="60">60ml<span>${p60}</span></button>
+            <button type="button" class="peg-btn" data-mid="${m.id}" data-ml="30">30ml<span>${p30}</span></button>
+            <button type="button" class="peg-btn" data-mid="${m.id}" data-ml="60">60ml<span>${p60}</span></button>
           </div>
         </div>`;
       }
@@ -261,16 +340,6 @@ function renderPosMenuGrid() {
       </div>`;
     })
     .join("");
-
-  grid.querySelectorAll(".food-clickable").forEach((card) => {
-    card.addEventListener("click", () => addItemToActiveBill(Number(card.dataset.mid), null));
-  });
-  grid.querySelectorAll(".peg-btn").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      addItemToActiveBill(Number(btn.dataset.mid), Number(btn.dataset.ml));
-    });
-  });
 }
 
 async function addItemToActiveBill(menuItemId, sizeMl) {
@@ -280,18 +349,71 @@ async function addItemToActiveBill(menuItemId, sizeMl) {
       body: JSON.stringify({ table_name: "Walk-in" }),
     });
   }
-  state.activeBill = await api(`/api/bills/${state.activeBill.id}/items`, {
-    method: "POST",
-    body: JSON.stringify({ menu_item_id: menuItemId, qty: 1, size_ml: sizeMl }),
+  const menuItem = state.menu.find((m) => m.id === menuItemId);
+  if (menuItem) {
+    const isLiq = menuItem.item_type === "LIQUOR";
+    const sizeLabel = isLiq ? (sizeMl === 60 ? "60ml" : "30ml") : "";
+    const dispName = isLiq ? `${menuItem.name} (${sizeLabel})` : menuItem.name;
+    const price = isLiq && sizeMl === 60 && menuItem.price_60ml > 0 ? menuItem.price_60ml : menuItem.selling_price;
+    const taxRate = isLiq ? Number(state.settings.liquor_tax_rate || 0) : Number(state.settings.food_gst_rate || 5);
+
+    const existing = state.activeBill.items.find(
+      (it) => it.menu_item_id === menuItemId && (it.size_label || "") === sizeLabel
+    );
+    if (existing) {
+      existing.qty = Number(existing.qty) + 1;
+    } else {
+      state.activeBill.items.push({
+        id: -Date.now(),
+        menu_item_id: menuItemId,
+        item_name: dispName,
+        size_label: sizeLabel,
+        item_type: menuItem.item_type,
+        category: menuItem.category,
+        qty: 1,
+        unit_price: price,
+        tax_rate: taxRate,
+        line_subtotal: price,
+      });
+    }
+    recalculateBillLocally();
+    renderActiveBill();
+    syncTableCardLocally();
+  }
+
+  const billId = state.activeBill.id;
+  enqueueBillSync(async () => {
+    const serverBill = await api(`/api/bills/${billId}/items`, {
+      method: "POST",
+      body: JSON.stringify({ menu_item_id: menuItemId, qty: 1, size_ml: sizeMl }),
+    });
+    if (state.activeBill && state.activeBill.id === billId) {
+      state.activeBill = serverBill;
+      renderActiveBill();
+      syncTableCardLocally();
+    }
   });
-  renderActiveBill();
-  await loadTables();
 }
 
 function populateBillStaffSelect() {
+  const busyMap = new Map();
+  for (const t of state.tables) {
+    if ((t.status === "OCCUPIED" || t.status === "BILLED") && t.effective_staff_id) {
+      busyMap.set(t.effective_staff_id, t.name);
+    }
+  }
   $("billStaffSelect").innerHTML =
     `<option value="">-- Select Staff --</option>` +
-    state.staff.map((s) => `<option value="${s.id}">${s.name} (${s.role})</option>`).join("");
+    state.staff
+      .map((s) => {
+        const busyTbl = busyMap.get(s.id);
+        const tag = busyTbl ? `Occupied (${busyTbl})` : "Free";
+        return `<option value="${s.id}">${s.name} — ${tag}</option>`;
+      })
+      .join("");
+  if (state.activeBill) {
+    $("billStaffSelect").value = state.activeBill.staff_id || "";
+  }
 }
 
 function populateBillOfferSelect() {
@@ -339,7 +461,7 @@ function renderActiveBill() {
   } else {
     $("billItemsList").innerHTML = b.items
       .map(
-        (it) => `<div class="bill-item-row">
+        (it) => `<div class="bill-item-row" data-lid="${it.id}">
           <div>
             <div class="bi-name">${it.item_name}</div>
             <div class="bi-sub">
@@ -348,40 +470,14 @@ function renderActiveBill() {
             </div>
           </div>
           <div class="qty-ctrl">
-            <button class="qty-btn" data-act="dec" data-lid="${it.id}" data-qty="${it.qty}">-</button>
-            <span>${it.qty}</span>
-            <button class="qty-btn" data-act="inc" data-lid="${it.id}" data-qty="${it.qty}">+</button>
+            <button type="button" class="qty-btn" data-act="dec" data-lid="${it.id}">-</button>
+            <span class="qty-val">${it.qty}</span>
+            <button type="button" class="qty-btn" data-act="inc" data-lid="${it.id}">+</button>
           </div>
           <div class="bi-amt">${money(it.line_subtotal)}</div>
         </div>`
       )
       .join("");
-
-    document.querySelectorAll(".qty-btn").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const lid = Number(btn.dataset.lid);
-        const curQty = Number(btn.dataset.qty);
-        const nextQty = btn.dataset.act === "inc" ? curQty + 1 : curQty - 1;
-        state.activeBill = await api(`/api/bills/${b.id}/items/${lid}`, {
-          method: "PUT",
-          body: JSON.stringify({ qty: nextQty }),
-        });
-        renderActiveBill();
-        await loadTables();
-      });
-    });
-
-    document.querySelectorAll(".bi-price-edit").forEach((inp) => {
-      inp.addEventListener("change", async () => {
-        const lid = Number(inp.dataset.lid);
-        state.activeBill = await api(`/api/bills/${b.id}/items/${lid}`, {
-          method: "PUT",
-          body: JSON.stringify({ unit_price: Number(inp.value || 0) }),
-        });
-        renderActiveBill();
-        await loadTables();
-      });
-    });
   }
 
   $("billTotals").style.display = "flex";
@@ -407,6 +503,97 @@ function renderActiveBill() {
 }
 
 function setupPosEvents() {
+  // Delegated click for Tables strip
+  $("tablesStrip").addEventListener("click", (e) => {
+    const card = e.target.closest(".table-card");
+    if (card) openTableBill(Number(card.dataset.tid));
+  });
+
+  // Delegated click for Category pills
+  $("categoryPills").addEventListener("click", (e) => {
+    const btn = e.target.closest(".pill");
+    if (!btn) return;
+    state.selectedCategory = btn.dataset.cat;
+    renderCategoryPills();
+    runPosSearchLocal(false);
+  });
+
+  // Delegated click for Menu Grid (Food cards + Drink 30ml/60ml buttons)
+  $("posMenuGrid").addEventListener("click", (e) => {
+    const pegBtn = e.target.closest(".peg-btn");
+    if (pegBtn) {
+      e.stopPropagation();
+      addItemToActiveBill(Number(pegBtn.dataset.mid), Number(pegBtn.dataset.ml));
+      return;
+    }
+    const foodCard = e.target.closest(".food-clickable");
+    if (foodCard) {
+      addItemToActiveBill(Number(foodCard.dataset.mid), null);
+    }
+  });
+
+  // Delegated click for +/- buttons in Invoice (NEVER loses listener, instant optimistic update!)
+  $("billItemsList").addEventListener("click", (e) => {
+    const btn = e.target.closest(".qty-btn");
+    if (!btn || !state.activeBill) return;
+    const lid = Number(btn.dataset.lid);
+    const line = state.activeBill.items.find((it) => Number(it.id) === lid);
+    if (!line) return;
+
+    const nextQty = btn.dataset.act === "inc" ? Number(line.qty) + 1 : Number(line.qty) - 1;
+    if (nextQty <= 0) {
+      state.activeBill.items = state.activeBill.items.filter((it) => Number(it.id) !== lid);
+    } else {
+      line.qty = nextQty;
+    }
+    recalculateBillLocally();
+    renderActiveBill();
+    syncTableCardLocally();
+
+    const billId = state.activeBill.id;
+    enqueueBillSync(async () => {
+      // Wait for any optimistic negative ID to be resolved via server refresh if needed
+      if (lid < 0) return;
+      const serverBill = await api(`/api/bills/${billId}/items/${lid}`, {
+        method: "PUT",
+        body: JSON.stringify({ qty: nextQty }),
+      });
+      if (state.activeBill && state.activeBill.id === billId) {
+        state.activeBill = serverBill;
+        renderActiveBill();
+        syncTableCardLocally();
+      }
+    });
+  });
+
+  // Delegated change for inline item price edit in Invoice
+  $("billItemsList").addEventListener("change", (e) => {
+    const inp = e.target.closest(".bi-price-edit");
+    if (!inp || !state.activeBill) return;
+    const lid = Number(inp.dataset.lid);
+    const newPrice = Number(inp.value || 0);
+    const line = state.activeBill.items.find((it) => Number(it.id) === lid);
+    if (line) {
+      line.unit_price = newPrice;
+      recalculateBillLocally();
+      renderActiveBill();
+      syncTableCardLocally();
+    }
+    const billId = state.activeBill.id;
+    enqueueBillSync(async () => {
+      if (lid < 0) return;
+      const serverBill = await api(`/api/bills/${billId}/items/${lid}`, {
+        method: "PUT",
+        body: JSON.stringify({ unit_price: newPrice }),
+      });
+      if (state.activeBill && state.activeBill.id === billId) {
+        state.activeBill = serverBill;
+        renderActiveBill();
+        syncTableCardLocally();
+      }
+    });
+  });
+
   $("btnWalkIn").addEventListener("click", async () => {
     state.activeBill = await api("/api/bills", {
       method: "POST",
@@ -417,12 +604,12 @@ function setupPosEvents() {
   });
 
   const searchInput = $("posSearchInput");
-  searchInput.addEventListener("input", runPosSearchLocal);
+  searchInput.addEventListener("input", () => runPosSearchLocal(true));
   searchInput.addEventListener("keydown", (e) => {
     if (!state.posMenu.length) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      state.kbIndex = (state.kbIndex + 1) % state.posMenu.length;
+      state.kbIndex = (state.kbIndex + 1 + state.posMenu.length) % state.posMenu.length;
       renderPosMenuGrid();
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
@@ -430,7 +617,8 @@ function setupPosEvents() {
       renderPosMenuGrid();
     } else if (e.key === "Enter") {
       e.preventDefault();
-      const chosen = state.posMenu[state.kbIndex];
+      const idx = state.kbIndex >= 0 ? state.kbIndex : 0;
+      const chosen = state.posMenu[idx];
       if (chosen) {
         addItemToActiveBill(chosen.id, chosen.item_type === "LIQUOR" ? 30 : null);
         searchInput.select();
@@ -448,7 +636,7 @@ function setupPosEvents() {
 
   $("btnClearSearch").addEventListener("click", () => {
     searchInput.value = "";
-    runPosSearchLocal();
+    runPosSearchLocal(false);
     searchInput.focus();
   });
 
@@ -457,18 +645,29 @@ function setupPosEvents() {
       document.querySelectorAll(".type-toggle .pill").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       state.selectedType = btn.dataset.type;
-      runPosSearchLocal();
+      runPosSearchLocal(false);
     });
   });
 
+  // Staff change on active bill: immediately syncs table card + Free/Occupied staff bar!
   $("billStaffSelect").addEventListener("change", async () => {
     if (!state.activeBill) return;
     const sid = $("billStaffSelect").value ? Number($("billStaffSelect").value) : null;
-    state.activeBill = await api(`/api/bills/${state.activeBill.id}`, {
-      method: "PUT",
-      body: JSON.stringify({ staff_id: sid }),
+    const stf = state.staff.find((s) => s.id === sid);
+    state.activeBill.staff_id = sid;
+    state.activeBill.staff_name = stf ? stf.name : "";
+    syncTableCardLocally();
+    populateBillStaffSelect();
+
+    const billId = state.activeBill.id;
+    enqueueBillSync(async () => {
+      state.activeBill = await api(`/api/bills/${billId}`, {
+        method: "PUT",
+        body: JSON.stringify({ staff_id: sid }),
+      });
+      await Promise.all([loadTables(), loadStaff()]);
+      renderActiveBill();
     });
-    renderActiveBill();
   });
 
   $("billOfferSelect").addEventListener("change", async () => {
@@ -479,6 +678,7 @@ function setupPosEvents() {
       body: JSON.stringify(val ? { offer_id: Number(val) } : { clear_offer: true }),
     });
     renderActiveBill();
+    syncTableCardLocally();
   });
 
   $("btnApplyDiscount").addEventListener("click", async () => {
@@ -492,7 +692,8 @@ function setupPosEvents() {
       }),
     });
     renderActiveBill();
-    toast("Special discount updated! Click Print/Reprint if needed.");
+    syncTableCardLocally();
+    toast("Special discount updated!");
   });
 
   $("btnClearDiscount").addEventListener("click", async () => {
@@ -502,6 +703,7 @@ function setupPosEvents() {
       body: JSON.stringify({ discount_label: "", discount_value: 0 }),
     });
     renderActiveBill();
+    syncTableCardLocally();
     toast("Discount removed.");
   });
 
@@ -515,26 +717,29 @@ function setupPosEvents() {
       }),
     });
     renderActiveBill();
+    syncTableCardLocally();
     toast("Extra charge updated.");
   });
 
   document.querySelectorAll(".pay-btn").forEach((pb) => {
     pb.addEventListener("click", async () => {
       if (!state.activeBill) return;
-      state.activeBill = await api(`/api/bills/${state.activeBill.id}`, {
+      state.activeBill.payment_mode = pb.dataset.pay;
+      renderActiveBill();
+      await api(`/api/bills/${state.activeBill.id}`, {
         method: "PUT",
         body: JSON.stringify({ payment_mode: pb.dataset.pay }),
       });
-      renderActiveBill();
     });
   });
 
   $("btnPrintBill").addEventListener("click", async () => {
     if (!state.activeBill) return;
+    await billSyncQueue;
     const res = await api(`/api/bills/${state.activeBill.id}/print`, { method: "POST" });
     state.activeBill = res.bill;
     renderActiveBill();
-    await loadTables();
+    await Promise.all([loadTables(), loadStaff()]);
     $("receiptPreviewText").textContent = res.receipt_text;
     $("printerDispatchStatus").textContent = `Printer status: ${res.printer.message}`;
     $("printReceiptModal").style.display = "grid";
@@ -542,6 +747,7 @@ function setupPosEvents() {
 
   $("btnSettleBill").addEventListener("click", async () => {
     if (!state.activeBill) return;
+    await billSyncQueue;
     const mode = state.activeBill.payment_mode || "CASH";
     await api(`/api/bills/${state.activeBill.id}/settle`, {
       method: "POST",
@@ -550,7 +756,7 @@ function setupPosEvents() {
     toast(`Bill ${state.activeBill.bill_number} settled (${mode})`);
     state.activeBill = null;
     renderActiveBill();
-    await loadTables();
+    await Promise.all([loadTables(), loadStaff()]);
   });
 
   $("btnCancelBill").addEventListener("click", async () => {
@@ -560,7 +766,7 @@ function setupPosEvents() {
     toast("Bill voided");
     state.activeBill = null;
     renderActiveBill();
-    await loadTables();
+    await Promise.all([loadTables(), loadStaff()]);
   });
 
   $("btnReopenRecent").addEventListener("click", openRecentBillsModal);
@@ -603,7 +809,7 @@ async function openRecentBillsModal() {
 }
 
 // ---------------------------------------------------------------------------
-// Management Tabs (Menu, Staff Add/Dismiss, Tables, Offers, Settings, Reports)
+// Management Tabs (Menu, Staff Add/Dismiss/Profile, Tables, Offers, Settings, Reports)
 // ---------------------------------------------------------------------------
 function renderMenuTable() {
   const q = ($("menuFilterInput").value || "").toLowerCase();
@@ -616,7 +822,7 @@ function renderMenuTable() {
       return `<tr>
         <td><span class="mc-code">${m.short_code || "-"}</span></td>
         <td><strong>${m.name}</strong></td>
-        <td>${isLiq ? "DRINK" : "FOOD"}</td>
+        <td><span class="${isLiq ? "type-pill-drink" : "type-pill-food"}">${isLiq ? "DRINK" : "FOOD"}</span></td>
         <td>${m.category}</td>
         <td><input class="inline-num" type="number" step="1" value="${m.cost_price}" data-field="cost_price" data-id="${m.id}" /></td>
         <td><input class="inline-num" type="number" step="1" value="${m.selling_price}" data-field="selling_price" data-id="${m.id}" /></td>
@@ -922,7 +1128,6 @@ function setupManagementEvents() {
     await loadMonthlyReport();
   });
 
-  // Add Menu Item Modal
   $("btnOpenAddMenu").addEventListener("click", () => {
     $("modalTitle").textContent = "Add Food / Drink Item";
     $("modalBody").innerHTML = `<form id="addMenuForm" class="form-stack">
@@ -965,7 +1170,6 @@ function setupManagementEvents() {
     });
   });
 
-  // Add Staff Modal
   $("btnAddStaffModal").addEventListener("click", () => {
     $("modalTitle").textContent = "Add Staff Member";
     $("modalBody").innerHTML = `<form id="addStaffForm" class="form-stack">
@@ -996,7 +1200,6 @@ function setupManagementEvents() {
     });
   });
 
-  // Add Table Modal
   $("btnAddTableModal").addEventListener("click", () => {
     $("modalTitle").textContent = "Add Table";
     $("modalBody").innerHTML = `<form id="addTableForm" class="form-stack">
@@ -1021,7 +1224,6 @@ function setupManagementEvents() {
     });
   });
 
-  // Add Offer Modal
   $("btnAddOfferModal").addEventListener("click", () => {
     $("modalTitle").textContent = "Create Weekly Offer";
     $("modalBody").innerHTML = `<form id="addOfferForm" class="form-stack">

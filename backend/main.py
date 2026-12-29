@@ -354,15 +354,23 @@ def list_staff(include_inactive: bool = False):
         where = "" if include_inactive else "WHERE s.active = 1"
         rows = conn.execute(
             f"""
-            SELECT s.*, GROUP_CONCAT(t.name, ', ') AS assigned_tables
+            SELECT s.*,
+                   GROUP_CONCAT(DISTINCT t.name) AS assigned_tables,
+                   GROUP_CONCAT(DISTINCT CASE WHEN b.status IN ('OPEN', 'PRINTED') THEN b.table_name END) AS occupied_tables
             FROM staff s
             LEFT JOIN tables t ON t.assigned_staff_id = s.id
+            LEFT JOIN bills b ON b.staff_id = s.id AND b.status IN ('OPEN', 'PRINTED')
             {where}
             GROUP BY s.id
             ORDER BY s.active DESC, s.name ASC
             """
         ).fetchall()
-        return [dict(r) for r in rows]
+        result = []
+        for r in rows:
+            d = dict(r)
+            d["is_occupied"] = bool(d.get("occupied_tables"))
+            result.append(d)
+        return result
     finally:
         conn.close()
 
@@ -422,7 +430,9 @@ def list_tables():
     try:
         rows = conn.execute(
             """
-            SELECT t.*, s.name AS staff_name,
+            SELECT t.*,
+                   COALESCE(NULLIF(b.staff_name, ''), s.name) AS staff_name,
+                   COALESCE(b.staff_id, t.assigned_staff_id) AS effective_staff_id,
                    b.id AS active_bill_id, b.bill_number AS active_bill_number,
                    b.grand_total AS active_bill_total, b.status AS active_bill_status
             FROM tables t
@@ -765,10 +775,16 @@ def update_bill_details(bill_id: int, payload: BillUpdate):
 
         if payload.staff_id is not None:
             stf = conn.execute("SELECT name FROM staff WHERE id = ?", (payload.staff_id,)).fetchone()
+            stf_name = stf["name"] if stf else ""
             conn.execute(
                 "UPDATE bills SET staff_id = ?, staff_name = ? WHERE id = ?",
-                (payload.staff_id, stf["name"] if stf else "", bill_id),
+                (payload.staff_id, stf_name, bill_id),
             )
+            if bill["table_id"]:
+                conn.execute(
+                    "UPDATE tables SET assigned_staff_id = ? WHERE id = ?",
+                    (payload.staff_id, bill["table_id"]),
+                )
         if payload.clear_offer:
             conn.execute("UPDATE bills SET offer_id = NULL, offer_name = '' WHERE id = ?", (bill_id,))
         elif payload.offer_id is not None:

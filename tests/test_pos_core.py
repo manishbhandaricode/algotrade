@@ -82,6 +82,23 @@ def test_30ml_60ml_custom_discount_extra_charge_reprint_and_settle(client: TestC
     assert settled["status"] == "PAID"
 
 
+def test_reassign_bill_staff_updates_table_and_occupied_status(client: TestClient):
+    bill = client.post("/api/bills", json={"table_id": 2}).json()
+    # Reassign T2 bill from Rahul (1) to Priya (4)
+    client.put(f"/api/bills/{bill['id']}", json={"staff_id": 4})
+
+    tables = client.get("/api/tables").json()
+    t2 = next(t for t in tables if t["id"] == 2)
+    assert t2["staff_name"] == "Priya Nair"
+
+    staff = client.get("/api/staff").json()
+    priya = next(s for s in staff if s["id"] == 4)
+    rahul = next(s for s in staff if s["id"] == 1)
+    assert priya["is_occupied"] is True
+    assert "T2" in priya["occupied_tables"]
+    assert rahul["is_occupied"] is False
+
+
 def test_staff_add_and_dismiss(client: TestClient):
     new_s = client.post(
         "/api/staff",

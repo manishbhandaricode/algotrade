@@ -139,8 +139,9 @@ body {
   background: var(--bg-elev); border: 1px solid var(--border); border-radius: 6px;
   padding: 10px; display: flex; flex-direction: column; justify-content: space-between;
 }
+.menu-card:hover { border-color: var(--accent); background: #fffbeb; }
 .menu-card.food-clickable { cursor: pointer; }
-.menu-card.food-clickable:hover { border-color: var(--accent); background: #fffbeb; }
+.menu-card.food-clickable:active { background: var(--accent-soft); }
 .menu-card.kb-active { border: 2px solid var(--accent); background: var(--accent-soft); }
 .mc-top { display: flex; justify-content: space-between; align-items: start; gap: 6px; }
 .mc-name { font-weight: 700; font-size: 13.5px; }
@@ -156,10 +157,36 @@ body {
 .peg-btn {
   background: #ffffff; border: 1px solid var(--border); border-radius: 5px;
   padding: 5px 6px; font-size: 11.5px; font-weight: 700; cursor: pointer; color: var(--text);
-  text-align: center;
+  text-align: center; user-select: none;
 }
 .peg-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.peg-btn:active { background: #fde68a; }
 .peg-btn span { display: block; color: var(--green); font-size: 12px; }
+
+/* Free (left) vs Occupied (right) Staff Status Bar */
+.staff-status-bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); flex-wrap: wrap;
+}
+.staff-group-left, .staff-group-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.staff-group-right { margin-left: auto; justify-content: flex-end; }
+.sg-label { font-size: 11.5px; font-weight: 700; }
+.sg-label.free { color: var(--green); }
+.sg-label.occ { color: var(--accent-hover); }
+.sg-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+.staff-pill {
+  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid;
+}
+.staff-pill.free { background: var(--green-soft); color: var(--green); border-color: #6ee7b7; }
+.staff-pill.occ { background: var(--accent-soft); color: var(--accent-hover); border-color: #fcd34d; }
+
+.qty-btn {
+  width: 26px; height: 26px; border-radius: 5px; border: 1px solid var(--border);
+  background: #ffffff; color: var(--text); cursor: pointer; font-weight: 800; font-size: 14px;
+  user-select: none; display: inline-grid; place-items: center;
+}
+.qty-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.qty-btn:active { background: #fde68a; }
 
 /* Right Bill Panel */
 .pos-right { position: sticky; top: 10px; display: flex; flex-direction: column; gap: 9px; }
