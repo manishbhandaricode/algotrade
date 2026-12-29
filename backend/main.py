@@ -97,12 +97,14 @@ class StaffCreate(BaseModel):
     name: str
     role: str
     phone: str = ""
+    address: str = ""
 
 
 class StaffUpdate(BaseModel):
     name: Optional[str] = None
     role: Optional[str] = None
     phone: Optional[str] = None
+    address: Optional[str] = None
     active: Optional[int] = None
 
 
@@ -370,8 +372,8 @@ def create_staff(payload: StaffCreate):
     conn = get_connection()
     try:
         cur = conn.execute(
-            "INSERT INTO staff (name, role, phone, active) VALUES (?, ?, ?, 1)",
-            (payload.name.strip(), payload.role.strip(), payload.phone.strip()),
+            "INSERT INTO staff (name, role, phone, address, active) VALUES (?, ?, ?, ?, 1)",
+            (payload.name.strip(), payload.role.strip(), payload.phone.strip(), payload.address.strip()),
         )
         conn.commit()
         return dict(conn.execute("SELECT * FROM staff WHERE id = ?", (cur.lastrowid,)).fetchone())
@@ -469,6 +471,33 @@ def update_table(table_id: int, payload: TableUpdate):
         conn.close()
 
 
+@app.delete("/api/tables/{table_id}")
+def delete_table(table_id: int):
+    conn = get_connection()
+    try:
+        row = conn.execute("SELECT * FROM tables WHERE id = ?", (table_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Table not found")
+        conn.execute("UPDATE bills SET table_id = NULL WHERE table_id = ?", (table_id,))
+        conn.execute("DELETE FROM tables WHERE id = ?", (table_id,))
+        conn.commit()
+        return {"status": "deleted", "id": table_id}
+    finally:
+        conn.close()
+
+
+@app.delete("/api/tables")
+def clear_all_tables():
+    conn = get_connection()
+    try:
+        conn.execute("UPDATE bills SET table_id = NULL")
+        conn.execute("DELETE FROM tables")
+        conn.commit()
+        return {"status": "cleared"}
+    finally:
+        conn.close()
+
+
 # ---------------------------------------------------------------------------
 # Weekly Offers
 # ---------------------------------------------------------------------------
@@ -519,6 +548,21 @@ def update_offer(offer_id: int, payload: OfferUpdate):
         if not row:
             raise HTTPException(status_code=404, detail="Offer not found")
         return dict(row)
+    finally:
+        conn.close()
+
+
+@app.delete("/api/offers/{offer_id}")
+def delete_offer(offer_id: int):
+    conn = get_connection()
+    try:
+        row = conn.execute("SELECT * FROM offers WHERE id = ?", (offer_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Offer not found")
+        conn.execute("UPDATE bills SET offer_id = NULL, offer_name = '' WHERE offer_id = ?", (offer_id,))
+        conn.execute("DELETE FROM offers WHERE id = ?", (offer_id,))
+        conn.commit()
+        return {"status": "deleted", "id": offer_id}
     finally:
         conn.close()
 
@@ -1006,6 +1050,24 @@ def update_settings(payload: Dict[str, Any]):
                 "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
                 (str(k), str(v)),
             )
+        # Auto-recalculate GST/tax on all OPEN bills when tax or service charge rates change
+        if any(k in payload for k in ("food_gst_rate", "liquor_tax_rate", "service_charge_rate")):
+            settings = get_settings_dict(conn)
+            open_bills = conn.execute("SELECT id FROM bills WHERE status = 'OPEN'").fetchall()
+            for ob in open_bills:
+                bill_items = conn.execute(
+                    """
+                    SELECT bi.id, bi.menu_item_id, bi.item_type, m.tax_rate
+                    FROM bill_items bi
+                    JOIN menu_items m ON m.id = bi.menu_item_id
+                    WHERE bi.bill_id = ?
+                    """,
+                    (ob["id"],),
+                ).fetchall()
+                for bi in bill_items:
+                    new_rate = resolve_item_tax_rate(bi, settings)
+                    conn.execute("UPDATE bill_items SET tax_rate = ? WHERE id = ?", (new_rate, bi["id"]))
+                recalculate_bill(conn, ob["id"])
         conn.commit()
         return get_settings_dict(conn)
     finally:

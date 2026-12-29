@@ -133,6 +133,7 @@ async function loadSettings() {
   $("setServiceCharge").value = state.settings.service_charge_rate || "0.0";
   $("setPaperWidth").value = state.settings.paper_width || "80mm";
   $("setAutoPrint").checked = state.settings.auto_print === "true";
+  updateGstPreview();
 
   const printers = await api("/api/printers").catch(() => ({ printers: [] }));
   const sel = $("setPrinterName");
@@ -655,11 +656,21 @@ function renderMenuTable() {
   });
 }
 
+function updateGstPreview() {
+  const f = Number($("setFoodGst").value || 0);
+  const l = Number($("setLiquorTax").value || 0);
+  const s = Number($("setServiceCharge").value || 0);
+  const half = (f / 2).toFixed(2);
+  $("gstAutoPreview").textContent =
+    `Auto-GST: Food ${f}% (${half}% CGST + ${half}% SGST) • Liquor ${l}%` +
+    (s > 0 ? ` • Service ${s}%` : "");
+}
+
 function renderStaffTable() {
   $("staffTableBody").innerHTML = state.staff
     .map(
       (s) => `<tr>
-        <td><strong>${s.name}</strong></td>
+        <td><button class="staff-link" data-sid="${s.id}" title="Click for full address &amp; details">${s.name}</button></td>
         <td>${s.role}</td>
         <td>${s.phone || "-"}</td>
         <td>${s.assigned_tables || "None"}</td>
@@ -668,6 +679,10 @@ function renderStaffTable() {
     )
     .join("");
 
+  document.querySelectorAll(".staff-link").forEach((btn) => {
+    btn.addEventListener("click", () => openStaffDetailsModal(Number(btn.dataset.sid)));
+  });
+
   document.querySelectorAll(".btn-dismiss-staff").forEach((btn) => {
     btn.addEventListener("click", async () => {
       if (!confirm(`Dismiss staff member ${btn.dataset.name}?`)) return;
@@ -675,6 +690,55 @@ function renderStaffTable() {
       toast(`${btn.dataset.name} dismissed`);
       await Promise.all([loadStaff(), loadTables()]);
     });
+  });
+}
+
+function openStaffDetailsModal(staffId) {
+  const s = state.staff.find((x) => x.id === staffId);
+  if (!s) return;
+  $("modalTitle").textContent = `Staff Profile — ${s.name}`;
+  $("modalBody").innerHTML = `
+    <div class="staff-card-box">
+      <div><strong>Role:</strong> ${s.role}</div>
+      <div><strong>Phone Number:</strong> ${s.phone || "Not provided"}</div>
+      <div><strong>Full Address:</strong> ${s.address || "Not provided"}</div>
+      <div><strong>Handling Tables:</strong> ${s.assigned_tables || "None"}</div>
+    </div>
+    <form id="editStaffForm" class="form-stack" style="margin-top:12px;">
+      <div class="form-row-2">
+        <label>Update Phone <input name="phone" value="${s.phone || ""}" /></label>
+        <label>Role <input name="role" value="${s.role}" /></label>
+      </div>
+      <label>Update Address <input name="address" value="${s.address || ""}" placeholder="House no, street, area" /></label>
+      <div class="row-gap" style="justify-content:space-between;">
+        <button type="submit" class="btn btn-primary">Save Details</button>
+        <button type="button" class="btn btn-danger" id="btnModalDismissStaff">Dismiss Staff</button>
+      </div>
+    </form>`;
+  $("modalBackdrop").style.display = "grid";
+
+  $("editStaffForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    await api(`/api/staff/${s.id}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        phone: fd.get("phone"),
+        role: fd.get("role"),
+        address: fd.get("address"),
+      }),
+    });
+    $("modalBackdrop").style.display = "none";
+    toast("Staff details updated!");
+    await loadStaff();
+  });
+
+  $("btnModalDismissStaff").addEventListener("click", async () => {
+    if (!confirm(`Dismiss ${s.name}?`)) return;
+    await api(`/api/staff/${s.id}`, { method: "DELETE" });
+    $("modalBackdrop").style.display = "none";
+    toast(`${s.name} dismissed`);
+    await Promise.all([loadStaff(), loadTables()]);
   });
 }
 
@@ -695,6 +759,7 @@ function renderTablesManage() {
               .join("")}
           </select>
         </td>
+        <td><button class="btn btn-xs btn-danger btn-del-table" data-tid="${t.id}" data-name="${t.name}">Delete</button></td>
       </tr>`
     )
     .join("");
@@ -711,6 +776,15 @@ function renderTablesManage() {
       await Promise.all([loadTables(), loadStaff()]);
     });
   });
+
+  document.querySelectorAll(".btn-del-table").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (!confirm(`Delete table ${btn.dataset.name}?`)) return;
+      await api(`/api/tables/${btn.dataset.tid}`, { method: "DELETE" });
+      toast(`Table ${btn.dataset.name} deleted`);
+      await Promise.all([loadTables(), loadStaff()]);
+    });
+  });
 }
 
 function renderOffersTable() {
@@ -721,10 +795,11 @@ function renderOffersTable() {
         <td>${o.day_of_week}</td>
         <td>${o.applies_to}</td>
         <td>${o.discount_type === "PERCENT" ? o.discount_value + "%" : "₹" + o.discount_value}</td>
-        <td>
+        <td class="row-gap">
           <button class="btn btn-xs ${o.is_active ? "btn-success" : "btn-ghost"} toggle-offer" data-oid="${o.id}" data-active="${o.is_active}">
             ${o.is_active ? "ON" : "OFF"}
           </button>
+          <button class="btn btn-xs btn-danger del-offer" data-oid="${o.id}" data-name="${o.name}">Delete</button>
         </td>
       </tr>`
     )
@@ -737,6 +812,15 @@ function renderOffersTable() {
         method: "PUT",
         body: JSON.stringify({ is_active: next }),
       });
+      await loadOffers();
+    });
+  });
+
+  document.querySelectorAll(".del-offer").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (!confirm(`Delete offer "${btn.dataset.name}"?`)) return;
+      await api(`/api/offers/${btn.dataset.oid}`, { method: "DELETE" });
+      toast("Offer deleted");
       await loadOffers();
     });
   });
@@ -782,6 +866,10 @@ async function loadMonthlyReport() {
 function setupManagementEvents() {
   $("menuFilterInput").addEventListener("input", renderMenuTable);
 
+  ["setFoodGst", "setLiquorTax", "setServiceCharge"].forEach((id) => {
+    $(id).addEventListener("input", updateGstPreview);
+  });
+
   $("settingsForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     await api("/api/settings", {
@@ -799,8 +887,19 @@ function setupManagementEvents() {
         auto_print: $("setAutoPrint").checked ? "true" : "false",
       }),
     });
-    toast("GST & Printer settings saved!");
+    toast("GST & Printer settings saved! Open bills updated automatically.");
     await loadSettings();
+    if (state.activeBill && state.activeBill.status === "OPEN") {
+      state.activeBill = await api(`/api/bills/${state.activeBill.id}`);
+      renderActiveBill();
+    }
+  });
+
+  $("btnClearAllTables").addEventListener("click", async () => {
+    if (!confirm("Delete ALL tables so you can add your own custom tables?")) return;
+    await api("/api/tables", { method: "DELETE" });
+    toast("All tables cleared. Add your custom tables now!");
+    await Promise.all([loadTables(), loadStaff()]);
   });
 
   $("btnLoadDaily").addEventListener("click", loadDailyReport);
@@ -871,8 +970,11 @@ function setupManagementEvents() {
     $("modalTitle").textContent = "Add Staff Member";
     $("modalBody").innerHTML = `<form id="addStaffForm" class="form-stack">
       <label>Full Name <input name="name" required /></label>
-      <label>Role <select name="role"><option>Waiter</option><option>Bartender</option><option>Cashier / Manager</option></select></label>
-      <label>Phone <input name="phone" /></label>
+      <div class="form-row-2">
+        <label>Role <select name="role"><option>Waiter</option><option>Bartender</option><option>Cashier / Manager</option></select></label>
+        <label>Phone Number <input name="phone" placeholder="98100..." /></label>
+      </div>
+      <label>Full Address <input name="address" placeholder="House no, street, city" /></label>
       <button type="submit" class="btn btn-primary">Add Staff</button>
     </form>`;
     $("modalBackdrop").style.display = "grid";
@@ -881,7 +983,12 @@ function setupManagementEvents() {
       const fd = new FormData(e.target);
       await api("/api/staff", {
         method: "POST",
-        body: JSON.stringify({ name: fd.get("name"), role: fd.get("role"), phone: fd.get("phone") }),
+        body: JSON.stringify({
+          name: fd.get("name"),
+          role: fd.get("role"),
+          phone: fd.get("phone"),
+          address: fd.get("address"),
+        }),
       });
       $("modalBackdrop").style.display = "none";
       toast("Staff added!");

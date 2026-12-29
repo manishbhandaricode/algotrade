@@ -292,6 +292,27 @@ body {
   position: fixed; bottom: 16px; right: 16px; background: #0f172a; color: #ffffff;
   font-weight: 600; padding: 9px 15px; border-radius: 6px; display: none; z-index: 2000;
 }
+.staff-link {
+  background: none; border: none; color: var(--blue); font-weight: 700;
+  cursor: pointer; text-decoration: underline; font-size: 13px; padding: 0; text-align: left;
+}
+.staff-link:hover { color: var(--accent-hover); }
+.gst-auto-note {
+  background: var(--accent-soft); border: 1px solid #fcd34d; color: var(--accent-hover);
+  padding: 7px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
+}
+.type-pill-food {
+  font-size: 10px; font-weight: 700; background: var(--green-soft); color: var(--green);
+  padding: 2px 6px; border-radius: 4px;
+}
+.type-pill-drink {
+  font-size: 10px; font-weight: 700; background: #dbeafe; color: var(--blue);
+  padding: 2px 6px; border-radius: 4px;
+}
+.staff-card-box {
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px;
+  padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px;
+}
 
 @media print {
   body * { visibility: hidden !important; }

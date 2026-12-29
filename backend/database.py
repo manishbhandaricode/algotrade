@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS staff (
     name TEXT NOT NULL,
     role TEXT NOT NULL,
     phone TEXT DEFAULT '',
+    address TEXT DEFAULT '',
     active INTEGER NOT NULL DEFAULT 1
 );
 
@@ -178,6 +179,7 @@ def _ensure_migrations(conn: sqlite3.Connection) -> None:
         ("bills", "extra_charge_label", "TEXT DEFAULT ''"),
         ("bills", "extra_charge_amount", "REAL NOT NULL DEFAULT 0"),
         ("bill_items", "size_label", "TEXT DEFAULT ''"),
+        ("staff", "address", "TEXT DEFAULT ''"),
     ]
     for table, col, col_def in migrations:
         cols = [r["name"] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()]
@@ -209,13 +211,13 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
 
     # Staff
     staff_rows = [
-        ("Rahul Sharma", "Waiter", "9810011223"),
-        ("Amit Verma", "Bartender", "9810022334"),
-        ("Vikram Singh", "Waiter", "9810033445"),
-        ("Priya Nair", "Cashier / Manager", "9810044556"),
+        ("Rahul Sharma", "Waiter", "9810011223", "House 14, Shastri Nagar, Near Central Park"),
+        ("Amit Verma", "Bartender", "9810022334", "Flat 202, Sai Krupa Apts, Station Road"),
+        ("Vikram Singh", "Waiter", "9810033445", "Plot 9, Laxmi Colony, Sector 4"),
+        ("Priya Nair", "Cashier / Manager", "9810044556", "B-12, Green Park Enclave, Main Road"),
     ]
     conn.executemany(
-        "INSERT INTO staff (name, role, phone) VALUES (?, ?, ?)", staff_rows
+        "INSERT INTO staff (name, role, phone, address) VALUES (?, ?, ?, ?)", staff_rows
     )
 
     # Tables

@@ -19,11 +19,11 @@
       </div>
 
       <nav class="nav-tabs" id="navTabs">
-        <button class="nav-btn active" data-tab="pos">POS &amp; Billing</button>
-        <button class="nav-btn" data-tab="menu">Menu &amp; Prices</button>
-        <button class="nav-btn" data-tab="staff">Staff &amp; Tables</button>
-        <button class="nav-btn" data-tab="offers">Offers &amp; GST</button>
-        <button class="nav-btn" data-tab="reports">Daily &amp; Monthly P&amp;L</button>
+        <button class="nav-btn active" data-tab="pos">&#127869; POS &amp; Billing</button>
+        <button class="nav-btn" data-tab="menu">&#128203; Menu &amp; Prices</button>
+        <button class="nav-btn" data-tab="staff">&#128101; Staff &amp; Tables</button>
+        <button class="nav-btn" data-tab="offers">&#127991; Offers &amp; GST</button>
+        <button class="nav-btn" data-tab="reports">&#128200; Daily &amp; Monthly P&amp;L</button>
       </nav>
 
       <div class="topbar-actions">
@@ -186,7 +186,7 @@
       <div class="two-col">
         <div class="panel">
           <div class="panel-header">
-            <h3>Staff Directory</h3>
+            <h3>Staff Directory <span class="muted" style="font-weight:400">(Click a name for address &amp; details)</span></h3>
             <button class="btn btn-sm btn-primary" id="btnAddStaffModal">+ Add Staff</button>
           </div>
           <div class="table-wrap">
@@ -208,7 +208,10 @@
         <div class="panel">
           <div class="panel-header">
             <h3>Table &amp; Staff Assignment</h3>
-            <button class="btn btn-sm btn-outline" id="btnAddTableModal">+ Add Table</button>
+            <div class="row-gap">
+              <button class="btn btn-sm btn-outline" id="btnAddTableModal">+ Add Table</button>
+              <button class="btn btn-sm btn-danger" id="btnClearAllTables" title="Delete all tables to add your own custom layout">Clear All</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table class="data-table">
@@ -218,6 +221,7 @@
                   <th>Zone</th>
                   <th>Seats</th>
                   <th>Handled By Staff</th>
+                  <th>Action</th>
                 </tr>
               </thead>
               <tbody id="tablesManageBody"></tbody>
@@ -279,6 +283,9 @@
               <label>Service Charge (%)
                 <input type="number" step="0.1" id="setServiceCharge" />
               </label>
+            </div>
+            <div class="gst-auto-note" id="gstAutoPreview">
+              Auto-GST: Food 5.0% (2.5% CGST + 2.5% SGST) &bull; Liquor 0.0%
             </div>
             <div class="form-row-2">
               <label>Thermal Billing Printer

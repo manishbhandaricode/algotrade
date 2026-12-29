@@ -83,12 +83,43 @@ def test_30ml_60ml_custom_discount_extra_charge_reprint_and_settle(client: TestC
 
 
 def test_staff_add_and_dismiss(client: TestClient):
-    new_s = client.post("/api/staff", json={"name": "Karan", "role": "Waiter", "phone": "999"}).json()
+    new_s = client.post(
+        "/api/staff",
+        json={"name": "Karan", "role": "Waiter", "phone": "9991112223", "address": "12 MG Road"},
+    ).json()
+    assert new_s["address"] == "12 MG Road"
     staff_list = client.get("/api/staff").json()
-    assert any(s["id"] == new_s["id"] for s in staff_list)
+    assert any(s["id"] == new_s["id"] and s["address"] == "12 MG Road" for s in staff_list)
 
     # Dismiss staff
     res = client.delete(f"/api/staff/{new_s['id']}")
     assert res.status_code == 200
     staff_after = client.get("/api/staff").json()
     assert not any(s["id"] == new_s["id"] for s in staff_after)
+
+
+def test_delete_tables_delete_offer_and_auto_gst_recalc(client: TestClient):
+    # Auto-GST recalculation on OPEN bill
+    bill = client.post("/api/bills", json={"table_name": "Walk-in"}).json()
+    cb = client.get("/api/menu", params={"q": "cb"}).json()[0]
+    b1 = client.post(f"/api/bills/{bill['id']}/items", json={"menu_item_id": cb["id"], "qty": 1}).json()
+    assert b1["food_tax_amount"] == 11.0  # 5% of 220
+
+    client.put("/api/settings", json={"food_gst_rate": "12.0"})
+    b2 = client.get(f"/api/bills/{bill['id']}").json()
+    assert b2["food_tax_amount"] == 26.4  # 12% of 220 automatically recalculated!
+
+    # Delete offer
+    offers = client.get("/api/offers").json()
+    assert client.delete(f"/api/offers/{offers[0]['id']}").status_code == 200
+    assert len(client.get("/api/offers").json()) == len(offers) - 1
+
+    # Delete one table, then clear all tables and add custom table
+    tables = client.get("/api/tables").json()
+    assert client.delete(f"/api/tables/{tables[0]['id']}").status_code == 200
+    assert len(client.get("/api/tables").json()) == len(tables) - 1
+
+    assert client.delete("/api/tables").status_code == 200
+    assert client.get("/api/tables").json() == []
+    custom = client.post("/api/tables", json={"name": "VIP-Booth", "zone": "Rooftop", "capacity": 8}).json()
+    assert custom["name"] == "VIP-Booth"
